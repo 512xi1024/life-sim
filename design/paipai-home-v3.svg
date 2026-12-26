@@ -1,0 +1,392 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+  <linearGradient id="gScene" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFE3BA"/>
+    <stop offset="0.42" stop-color="#F5C08D"/>
+    <stop offset="0.78" stop-color="#B98059"/>
+    <stop offset="1" stop-color="#7C5038"/>
+  </linearGradient>
+  <linearGradient id="gPanel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFEF9"/>
+    <stop offset="1" stop-color="#FFF2DC"/>
+  </linearGradient>
+  <linearGradient id="gRose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFA08C"/>
+    <stop offset="1" stop-color="#EE5D7E"/>
+  </linearGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFEAB0"/>
+    <stop offset="1" stop-color="#F3B35A"/>
+  </linearGradient>
+  <linearGradient id="gGoldS" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFE7A6"/>
+    <stop offset="1" stop-color="#EFA93F"/>
+  </linearGradient>
+  <linearGradient id="gCream" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFEF4"/>
+    <stop offset="1" stop-color="#FFDFA8"/>
+  </linearGradient>
+  <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#B5F4E4"/>
+    <stop offset="1" stop-color="#5FC9B9"/>
+  </linearGradient>
+  <linearGradient id="gPink" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFDCE6"/>
+    <stop offset="1" stop-color="#F795B0"/>
+  </linearGradient>
+  <linearGradient id="gPurple" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#E4D8FF"/>
+    <stop offset="1" stop-color="#A58FEA"/>
+  </linearGradient>
+  <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#D2F4CA"/>
+    <stop offset="1" stop-color="#84D3A0"/>
+  </linearGradient>
+  <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#A7E2A6"/>
+    <stop offset="1" stop-color="#6FBF84"/>
+  </linearGradient>
+  <linearGradient id="gGem" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#D7C8FF"/>
+    <stop offset="1" stop-color="#9C86EE"/>
+  </linearGradient>
+</defs>
+
+<!-- ① 背景占位：用户替换为自己的房间/角色插画 -->
+<g id="① 底图占位（替换为 16:9 房间插画）">
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#gScene)"/>
+  <ellipse cx="960" cy="560" rx="640" ry="430" fill="#FFF2CF" opacity="0.34"/>
+  <ellipse cx="960" cy="600" rx="380" ry="290" fill="#FFF9E4" opacity="0.26"/>
+</g>
+
+<!-- ② 氛围光效 -->
+<g id="② 氛围光效">
+  <circle cx="470" cy="430" r="30" fill="#FFF6DA" opacity="0.15"/>
+  <circle cx="1260" cy="300" r="44" fill="#FFEBC4" opacity="0.12"/>
+  <circle cx="700" cy="160" r="18" fill="#FFF6DA" opacity="0.18"/>
+  <circle cx="1260" cy="880" r="22" fill="#FFE9C4" opacity="0.14"/>
+  <circle cx="560" cy="880" r="14" fill="#FFF6DA" opacity="0.18"/>
+  <path d="M520 136 l5 10 10 5 -10 5 -5 10 -5 -10 -10 -5 10 -5 Z" fill="#FFF4C9" opacity="0.92"/>
+  <path d="M1238 168 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 Z" fill="#FFF4C9" opacity="0.85"/>
+  <path d="M1296 808 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 Z" fill="#FFF1C2" opacity="0.8"/>
+  <ellipse cx="608" cy="758" rx="9" ry="5" fill="#FFD9E0" opacity="0.7" transform="rotate(35 608 758)"/>
+  <ellipse cx="1204" cy="478" rx="8" ry="4.5" fill="#FFE1E6" opacity="0.7" transform="rotate(-25 1204 478)"/>
+  <ellipse cx="486" cy="742" rx="7" ry="4" fill="#FFD9E0" opacity="0.6" transform="rotate(-40 486 742)"/>
+</g>
+
+<!-- 顶部标题 -->
+<g id="顶部标题 · 我的小屋" transform="translate(0 -18)">
+  <path d="M782 56 L738 48 L754 78 L738 108 L782 100 Z" fill="#E0A052" stroke="#8B552C" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M1138 56 L1182 48 L1166 78 L1182 108 L1138 100 Z" fill="#E0A052" stroke="#8B552C" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M790 52 Q960 44 1130 52 L1130 102 Q960 110 790 102 Z" fill="#3B2418" opacity="0.22" transform="translate(0 6)"/>
+  <path d="M790 46 Q960 38 1130 46 L1130 96 Q960 104 790 96 Z" fill="url(#gGold)" stroke="#8B552C" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M800 55 Q960 48 1120 55" fill="none" stroke="#FFF9E3" stroke-width="2" opacity="0.9"/>
+  <path d="M798 88 Q960 95 1122 88" fill="none" stroke="#DD9F47" stroke-width="1.5" opacity="0.8"/>
+  <path d="M846 70 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#FFF6D2" stroke="#C68C3E" stroke-width="1.2"/>
+  <path d="M1074 70 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#FFF6D2" stroke="#C68C3E" stroke-width="1.2"/>
+  <text x="960" y="84" text-anchor="middle" font-size="34" font-weight="800" fill="#5A3923" letter-spacing="6">我的小屋</text>
+  <rect x="862" y="110" width="196" height="26" rx="13" fill="#6B4530" opacity="0.82"/>
+  <text x="960" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#FFE9C2" letter-spacing="1.5">COZY COTTAGE · DAY 12</text>
+</g>
+
+<!-- 顶部左：玩家档案 -->
+<g id="顶部左 · 玩家档案">
+  <rect x="44" y="38" width="384" height="96" rx="48" fill="#3B2418" opacity="0.24"/>
+  <rect x="40" y="32" width="384" height="96" rx="48" fill="url(#gPanel)" stroke="#C9A87E" stroke-width="2"/>
+  <rect x="46" y="38" width="372" height="84" rx="42" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.85"/>
+  <circle cx="96" cy="80" r="41" fill="#FFF8E8" stroke="#E7B25D" stroke-width="2.5"/>
+  <circle cx="96" cy="80" r="36" fill="#FFE4C2"/>
+  <!-- 头像：戴橙色帽子的红发小魔女 -->
+  <path d="M66 86 C64 60 128 60 126 86 C122 104 70 104 66 86 Z" fill="#C96A4B"/>
+  <path d="M64 88 q-7 6 -5 14 q6 -2 8 -9 Z" fill="#C96A4B" stroke="#8E4A33" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M128 88 q7 6 5 14 q-6 -2 -8 -9 Z" fill="#C96A4B" stroke="#8E4A33" stroke-width="1.2" stroke-linejoin="round"/>
+  <ellipse cx="96" cy="86" rx="20" ry="19" fill="#FFE6CB"/>
+  <path d="M73 81 C78 63 114 63 119 81 C112 73 104 71 96 77 C88 70 80 72 73 81 Z" fill="#C96A4B"/>
+  <ellipse cx="88" cy="87" rx="3" ry="3.7" fill="#4A2A20"/>
+  <ellipse cx="104" cy="87" rx="3" ry="3.7" fill="#4A2A20"/>
+  <circle cx="87" cy="85.5" r="1.1" fill="#FFFFFF"/>
+  <circle cx="103" cy="85.5" r="1.1" fill="#FFFFFF"/>
+  <ellipse cx="79" cy="93" rx="3.6" ry="2.2" fill="#FF9F8C" opacity="0.8"/>
+  <ellipse cx="113" cy="93" rx="3.6" ry="2.2" fill="#FF9F8C" opacity="0.8"/>
+  <path d="M92 94 q4 3.5 8 0" fill="none" stroke="#9E5345" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M62 70 C70 50 122 50 130 70 C120 76 72 76 62 70 Z" fill="#E9A24E" stroke="#8B552C" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M77 66 C82 44 106 38 114 56 C100 55 91 59 86 68 Z" fill="#DD9444" stroke="#8B552C" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M80 64 C90 60 100 60 112 63" fill="none" stroke="#B4672F" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="122" cy="106" r="16" fill="url(#gGoldS)" stroke="#FFFBF0" stroke-width="2.5"/>
+  <text x="122" y="110.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#5A3A20">12</text>
+  <text x="152" y="72" font-size="23" font-weight="800" fill="#4B3223">小屋主人</text>
+  <text x="152" y="98" font-size="14" fill="#8B6B52">晚上好 · 12月25日 星期五</text>
+  <path d="M390 72 l8 8 -8 8" fill="none" stroke="#B49573" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<!-- 顶部右：资源与工具 -->
+<g id="顶部右 · 资源与工具">
+  <g id="顶右-星露">
+    <rect x="1286" y="38" width="166" height="56" rx="28" fill="#3B2418" opacity="0.22"/>
+    <rect x="1284" y="34" width="166" height="56" rx="28" fill="url(#gPanel)" stroke="#CDB18B" stroke-width="1.8"/>
+    <circle cx="1312" cy="62" r="21" fill="#E5F5D8" stroke="#B9DBA2" stroke-width="2"/>
+    <path d="M1303 67 C1302 57 1311 52 1321 54 C1322 64 1314 71 1305 69 Z" fill="url(#gLeaf)" stroke="#4F8B5E" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M1306 67 L1318 56" fill="none" stroke="#4F8B5E" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="1338" y="69" font-size="20" font-weight="800" fill="#4B3223">2,480</text>
+    <circle cx="1428" cy="62" r="12" fill="url(#gRose)"/>
+    <path d="M1422 62 h12 M1428 56 v12" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g id="顶右-金币">
+    <rect x="1458" y="38" width="146" height="56" rx="28" fill="#3B2418" opacity="0.22"/>
+    <rect x="1456" y="34" width="146" height="56" rx="28" fill="url(#gPanel)" stroke="#CDB18B" stroke-width="1.8"/>
+    <circle cx="1484" cy="62" r="21" fill="#FFF0C6" stroke="#EAC777" stroke-width="2"/>
+    <circle cx="1484" cy="62" r="13" fill="url(#gGoldS)" stroke="#B9803B" stroke-width="1.8"/>
+    <path d="M1484 55 l2.2 4.8 5.3 0.7 -3.9 3.7 1 5.2 -4.6 -2.5 -4.6 2.5 1 -5.2 -3.9 -3.7 5.3 -0.7 Z" fill="#FFF6D8" stroke="#B9803B" stroke-width="1"/>
+    <text x="1510" y="69" font-size="20" font-weight="800" fill="#4B3223">3,860</text>
+    <circle cx="1582" cy="62" r="12" fill="url(#gRose)"/>
+    <path d="M1576 62 h12 M1582 56 v12" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g id="顶右-晶石">
+    <rect x="1610" y="38" width="146" height="56" rx="28" fill="#3B2418" opacity="0.22"/>
+    <rect x="1608" y="34" width="146" height="56" rx="28" fill="url(#gPanel)" stroke="#CDB18B" stroke-width="1.8"/>
+    <circle cx="1636" cy="62" r="21" fill="#EEE8FF" stroke="#C3B2F0" stroke-width="2"/>
+    <path d="M1636 50 L1646 58 L1641 71 L1631 71 L1626 58 Z" fill="url(#gGem)" stroke="#6B5AA8" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M1626 58 H1646 M1636 50 L1632 58 L1636 71 L1640 58 L1636 50" fill="none" stroke="#6B5AA8" stroke-width="1.2" opacity="0.75"/>
+    <text x="1662" y="69" font-size="20" font-weight="800" fill="#4B3223">128</text>
+    <circle cx="1736" cy="62" r="12" fill="url(#gRose)"/>
+    <path d="M1730 62 h12 M1736 56 v12" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g id="顶右-音效">
+    <circle cx="1795" cy="66" r="28" fill="#3B2418" opacity="0.22"/>
+    <circle cx="1795" cy="62" r="28" fill="url(#gPanel)" stroke="#CDB18B" stroke-width="1.8"/>
+    <path d="M1783 58 h6 l8 -7 v22 l-8 -7 h-6 Z" fill="#8B6B52" stroke="#8B6B52" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M1802 56 q5 6 0 12 M1807 52 q8 10 0 20" fill="none" stroke="#8B6B52" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <g id="顶右-设置">
+    <circle cx="1862" cy="66" r="28" fill="#3B2418" opacity="0.22"/>
+    <circle cx="1862" cy="62" r="28" fill="url(#gPanel)" stroke="#CDB18B" stroke-width="1.8"/>
+    <circle cx="1862" cy="62" r="6.5" fill="none" stroke="#8B6B52" stroke-width="2.4"/>
+    <path d="M1862 47 v6 M1862 71 v6 M1847 62 h6 M1871 62 h6 M1851.5 51.5 l4.2 4.2 M1868.3 68.3 l4.2 4.2 M1872.5 51.5 l-4.2 4.2 M1855.7 68.3 l-4.2 4.2" stroke="#8B6B52" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+</g>
+
+<!-- 左侧功能菜单 -->
+<g id="左侧 · 小屋手册">
+  <rect x="48" y="190" width="152" height="34" rx="17" fill="#6B4530" opacity="0.86"/>
+  <circle cx="70" cy="207" r="4" fill="#FFD98A"/>
+  <text x="84" y="212" font-size="14" font-weight="700" fill="#FFE9C2" letter-spacing="2">小屋手册</text>
+</g>
+
+<g id="菜单-日常委托">
+  <rect x="50" y="246" width="304" height="86" rx="30" fill="#3B2418" opacity="0.24"/>
+  <rect x="48" y="240" width="304" height="86" rx="30" fill="url(#gRose)" stroke="#FFF3E0" stroke-width="2.5"/>
+  <rect x="54" y="246" width="292" height="74" rx="25" fill="none" stroke="#FFD5C8" stroke-width="1.5" opacity="0.75"/>
+  <rect x="66" y="245" width="250" height="16" rx="8" fill="#FFFFFF" opacity="0.13"/>
+  <circle cx="98" cy="286" r="34" fill="#3B2418" opacity="0.16"/>
+  <circle cx="98" cy="283" r="34" fill="url(#gCream)" stroke="#FFFDF4" stroke-width="3"/>
+  <g transform="translate(98 283)">
+    <rect x="-15" y="-17" width="30" height="35" rx="6" fill="#FFF9EC" stroke="#6B4832" stroke-width="2.4"/>
+    <rect x="-8" y="-22" width="16" height="10" rx="4" fill="#F6C36B" stroke="#6B4832" stroke-width="2.2"/>
+    <path d="M-8 -4 l3 3 4 -5" fill="none" stroke="#66A47B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M2 -4 h7" stroke="#C7AD8B" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-8 5 h17 M-8 13 h12" stroke="#C7AD8B" stroke-width="2" stroke-linecap="round"/>
+    <path d="M15 -15 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#FFD36A" stroke="#9A6B33" stroke-width="1.1"/>
+  </g>
+  <text x="146" y="280" font-size="22" font-weight="800" fill="#FFFDF6">日常委托</text>
+  <text x="146" y="303" font-size="14" fill="#FFE9DC">今日待办 3 项</text>
+  <path d="M320 275 l7 8 -7 8" fill="none" stroke="#FFF1E6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="340" cy="246" r="15" fill="#FF5E77" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="340" y="251" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">3</text>
+</g>
+
+<g id="菜单-长期项目">
+  <rect x="50" y="344" width="304" height="86" rx="30" fill="#3B2418" opacity="0.2"/>
+  <rect x="48" y="338" width="304" height="86" rx="30" fill="url(#gPanel)" stroke="#C9A87E" stroke-width="2"/>
+  <rect x="53" y="343" width="294" height="76" rx="25" fill="none" stroke="#FFFDF6" stroke-width="1.5" opacity="0.85"/>
+  <circle cx="98" cy="384" r="34" fill="#3B2418" opacity="0.12"/>
+  <circle cx="98" cy="381" r="34" fill="url(#gTeal)" stroke="#FFFDF4" stroke-width="3"/>
+  <g transform="translate(98 381)">
+    <path d="M-21 14 L-6 -12 L6 6 L13 -4 L23 14 Z" fill="#8FD8C8" stroke="#3F7A70" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M-12 -2 L-6 -12 L0 -3 L-3 -5 Z" fill="#FFFFFF" opacity="0.9"/>
+    <path d="M2 10 V-16" stroke="#3F7A70" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M2 -16 h13 l-4 5 4 5 H2 Z" fill="#FFB98A" stroke="#7A4E33" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="21" cy="-13" r="2.8" fill="#FFE38F"/>
+  </g>
+  <text x="146" y="378" font-size="22" font-weight="800" fill="#4B3223">长期项目</text>
+  <text x="146" y="401" font-size="14" fill="#94806B">2 个进行中</text>
+  <path d="M320 373 l7 8 -7 8" fill="none" stroke="#C3A586" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<g id="菜单-生活瞬间">
+  <rect x="50" y="442" width="304" height="86" rx="30" fill="#3B2418" opacity="0.2"/>
+  <rect x="48" y="436" width="304" height="86" rx="30" fill="url(#gPanel)" stroke="#C9A87E" stroke-width="2"/>
+  <rect x="53" y="441" width="294" height="76" rx="25" fill="none" stroke="#FFFDF6" stroke-width="1.5" opacity="0.85"/>
+  <circle cx="98" cy="482" r="34" fill="#3B2418" opacity="0.12"/>
+  <circle cx="98" cy="479" r="34" fill="url(#gPink)" stroke="#FFFDF4" stroke-width="3"/>
+  <g transform="translate(98 479)">
+    <rect x="-20" y="-11" width="40" height="27" rx="7" fill="#FFF8F0" stroke="#7A4A5C" stroke-width="2.4"/>
+    <path d="M-8 -11 l3 -6 h10 l3 6" fill="#FFF8F0" stroke="#7A4A5C" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="-3" cy="3" r="9" fill="#CBEAF7" stroke="#7A4A5C" stroke-width="2.2"/>
+    <circle cx="-3" cy="3" r="4" fill="#7FB2D5" stroke="#7A4A5C" stroke-width="1.5"/>
+    <circle cx="-6" cy="0" r="1.6" fill="#FFFFFF"/>
+    <circle cx="12" cy="-3" r="2.4" fill="#FFE08A"/>
+    <path d="M13 -13 c-2.5 -2.5 -5 0 0 4 5 -4 2.5 -6.5 0 -4" fill="#FF8FA6" stroke="#FFFFFF" stroke-width="1"/>
+  </g>
+  <text x="146" y="476" font-size="22" font-weight="800" fill="#4B3223">生活瞬间</text>
+  <text x="146" y="499" font-size="14" fill="#94806B">已记录 36 条</text>
+  <path d="M320 471 l7 8 -7 8" fill="none" stroke="#C3A586" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<g id="菜单-收藏图鉴">
+  <rect x="50" y="540" width="304" height="86" rx="30" fill="#3B2418" opacity="0.2"/>
+  <rect x="48" y="534" width="304" height="86" rx="30" fill="url(#gPanel)" stroke="#C9A87E" stroke-width="2"/>
+  <rect x="53" y="539" width="294" height="76" rx="25" fill="none" stroke="#FFFDF6" stroke-width="1.5" opacity="0.85"/>
+  <circle cx="98" cy="580" r="34" fill="#3B2418" opacity="0.12"/>
+  <circle cx="98" cy="577" r="34" fill="url(#gPurple)" stroke="#FFFDF4" stroke-width="3"/>
+  <g transform="translate(98 577)">
+    <path d="M-21 -2 Q-10 -8 0 -3 Q10 -8 21 -2 V16 Q10 11 0 16 Q-10 11 -21 16 Z" fill="#FFF9EC" stroke="#5E4A7A" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M0 -3 V16" stroke="#5E4A7A" stroke-width="2"/>
+    <path d="M-16 2 q6 -2 11 1 M-16 7 q6 -2 11 1 M5 3 q6 -3 11 -1 M5 8 q6 -2 11 -1" fill="none" stroke="#C2B4DB" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M9 -4 h7 v11 l-3.5 -3 -3.5 3 Z" fill="#F58CA8" stroke="#A4586E" stroke-width="1.4" stroke-linejoin="round"/>
+  </g>
+  <text x="146" y="574" font-size="22" font-weight="800" fill="#4B3223">收藏图鉴</text>
+  <text x="146" y="597" font-size="14" fill="#94806B">已获得 18 / 48</text>
+  <path d="M320 569 l7 8 -7 8" fill="none" stroke="#C3A586" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<g id="菜单-好友拜访">
+  <rect x="50" y="638" width="304" height="86" rx="30" fill="#3B2418" opacity="0.2"/>
+  <rect x="48" y="632" width="304" height="86" rx="30" fill="url(#gPanel)" stroke="#C9A87E" stroke-width="2"/>
+  <rect x="53" y="637" width="294" height="76" rx="25" fill="none" stroke="#FFFDF6" stroke-width="1.5" opacity="0.85"/>
+  <circle cx="98" cy="678" r="34" fill="#3B2418" opacity="0.12"/>
+  <circle cx="98" cy="675" r="34" fill="url(#gGreen)" stroke="#FFFDF4" stroke-width="3"/>
+  <g transform="translate(98 675)">
+    <path d="M-17 4 L0 -13 L17 4 V17 H-17 Z" fill="#FFF9EC" stroke="#5C7852" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M-21 6 L0 -14 L21 6 L16 9 L0 -7 L-16 9 Z" fill="#FFB07E" stroke="#7A4E33" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="-5" y="5" width="10" height="12" rx="3" fill="#D7B888" stroke="#7A4E33" stroke-width="1.8"/>
+    <circle cx="2.5" cy="11.5" r="1.2" fill="#7A4E33"/>
+    <path d="M14 -11 c-2.5 -2.5 -5 0 0 4 5 -4 2.5 -6.5 0 -4" fill="#FF8FA6" stroke="#FFFFFF" stroke-width="1"/>
+  </g>
+  <text x="146" y="672" font-size="22" font-weight="800" fill="#4B3223">好友拜访</text>
+  <text x="146" y="695" font-size="14" fill="#94806B">去看看好友的小屋</text>
+  <path d="M320 667 l7 8 -7 8" fill="none" stroke="#C3A586" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<!-- 右侧：今日委托面板 -->
+<g id="右侧 · 今日委托">
+  <rect x="1496" y="206" width="388" height="590" rx="32" fill="#3B2418" opacity="0.26"/>
+  <rect x="1492" y="198" width="388" height="590" rx="32" fill="url(#gPanel)" stroke="#C9A87E" stroke-width="2"/>
+  <rect x="1498" y="204" width="376" height="578" rx="27" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.85"/>
+
+  <path d="M1536 188 L1498 180 L1512 206 L1498 232 L1536 224 Z" fill="#E86D86" stroke="#FFF6E9" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M1836 188 L1874 180 L1860 206 L1874 232 L1836 224 Z" fill="#E86D86" stroke="#FFF6E9" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M1542 188 H1830 L1816 210 L1830 232 H1542 L1556 210 Z" fill="#3B2418" opacity="0.2" transform="translate(0 5)"/>
+  <path d="M1542 184 H1830 L1816 206 L1830 228 H1542 L1556 206 Z" fill="url(#gRose)" stroke="#FFF6E9" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="1686" y="214" text-anchor="middle" font-size="25" font-weight="800" fill="#FFFDF4" letter-spacing="4">今日委托</text>
+  <path d="M1600 200 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#FFE7A8"/>
+  <path d="M1772 200 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#FFE7A8"/>
+
+  <text x="1520" y="268" font-size="15" font-weight="700" fill="#6B4C35">今日进度</text>
+  <text x="1848" y="269" text-anchor="end" font-size="18" font-weight="800" fill="#E8607C">2 / 5</text>
+  <rect x="1520" y="282" width="332" height="10" rx="5" fill="#EADCC4"/>
+  <rect x="1520" y="282" width="133" height="10" rx="5" fill="url(#gRose)"/>
+  <path d="M1653 274 l2.6 5.8 6.2 0.8 -4.6 4.3 1.2 6.1 -5.4 -3 -5.4 3 1.2 -6.1 -4.6 -4.3 6.2 -0.8 Z" fill="#FFE08A" stroke="#FFFFFF" stroke-width="1.2"/>
+
+  <g id="委托-完成角色线稿上色">
+    <rect x="1512" y="314" width="348" height="68" rx="20" fill="#FBF3E2" stroke="#EDE0C8" stroke-width="1.5"/>
+    <circle cx="1543" cy="348" r="13" fill="#FFFDF6" stroke="#C9B594" stroke-width="2"/>
+    <text x="1568" y="344" font-size="17" font-weight="700" fill="#4B3223">完成角色线稿上色</text>
+    <text x="1568" y="364" font-size="12" fill="#9C8A73">创作 · 30 分钟</text>
+    <rect x="1784" y="335" width="58" height="26" rx="13" fill="#FFE6D2"/>
+    <text x="1813" y="353" text-anchor="middle" font-size="12" font-weight="700" fill="#B56A45">创作</text>
+  </g>
+
+  <g id="委托-读完手边的小说">
+    <rect x="1512" y="392" width="348" height="68" rx="20" fill="#FBF3E2" stroke="#EDE0C8" stroke-width="1.5"/>
+    <circle cx="1543" cy="426" r="13" fill="#FFFDF6" stroke="#C9B594" stroke-width="2"/>
+    <text x="1568" y="422" font-size="17" font-weight="700" fill="#4B3223">读完手边的小说</text>
+    <text x="1568" y="442" font-size="12" fill="#9C8A73">学习 · 20 分钟</text>
+    <rect x="1784" y="413" width="58" height="26" rx="13" fill="#E6E4FB"/>
+    <text x="1813" y="431" text-anchor="middle" font-size="12" font-weight="700" fill="#6D63B6">学习</text>
+  </g>
+
+  <g id="委托-给窗台的花浇水">
+    <rect x="1512" y="470" width="348" height="68" rx="20" fill="#FBF3E2" stroke="#EDE0C8" stroke-width="1.5"/>
+    <circle cx="1543" cy="504" r="13" fill="#FFFDF6" stroke="#C9B594" stroke-width="2"/>
+    <text x="1568" y="500" font-size="17" font-weight="700" fill="#4B3223">给窗台的花浇水</text>
+    <text x="1568" y="520" font-size="12" fill="#9C8A73">生活 · 5 分钟</text>
+    <rect x="1784" y="491" width="58" height="26" rx="13" fill="#E1F1DB"/>
+    <text x="1813" y="509" text-anchor="middle" font-size="12" font-weight="700" fill="#5E8F60">生活</text>
+  </g>
+
+  <g id="委托-散步二十分钟">
+    <rect x="1512" y="548" width="348" height="68" rx="20" fill="#EEF4E4" stroke="#D6E3CA" stroke-width="1.5"/>
+    <circle cx="1543" cy="582" r="13" fill="#7FBF8B" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M1536 582 l5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1568" y="578" font-size="17" font-weight="700" fill="#9AA48E">散步二十分钟</text>
+    <path d="M1568 573 H1670" stroke="#9AA48E" stroke-width="1.4"/>
+    <text x="1568" y="598" font-size="12" fill="#A4A68F">生活 · 已完成</text>
+    <rect x="1784" y="569" width="58" height="26" rx="13" fill="#E1F1DB"/>
+    <text x="1813" y="587" text-anchor="middle" font-size="12" font-weight="700" fill="#5E8F60">生活</text>
+  </g>
+
+  <g id="委托-收拾桌面十分钟">
+    <rect x="1512" y="626" width="348" height="68" rx="20" fill="#EEF4E4" stroke="#D6E3CA" stroke-width="1.5"/>
+    <circle cx="1543" cy="660" r="13" fill="#7FBF8B" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M1536 660 l5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1568" y="656" font-size="17" font-weight="700" fill="#9AA48E">收拾桌面十分钟</text>
+    <path d="M1568 651 H1690" stroke="#9AA48E" stroke-width="1.4"/>
+    <text x="1568" y="676" font-size="12" fill="#A4A68F">生活 · 已完成</text>
+    <rect x="1784" y="647" width="58" height="26" rx="13" fill="#E1F1DB"/>
+    <text x="1813" y="665" text-anchor="middle" font-size="12" font-weight="700" fill="#5E8F60">生活</text>
+  </g>
+
+  <path d="M1536 716 H1836" fill="none" stroke="#D9C8AC" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+  <g id="全部委托">
+    <rect x="1520" y="741" width="332" height="46" rx="23" fill="#E6CFA8" opacity="0.55"/>
+    <rect x="1520" y="738" width="332" height="46" rx="23" fill="url(#gGold)" stroke="#D2A25C" stroke-width="1.8"/>
+    <text x="1676" y="767" text-anchor="middle" font-size="17" font-weight="800" fill="#6B4427">全部委托</text>
+    <path d="M1724 754 l9 8 -9 8 M1720 762 h14" fill="none" stroke="#6B4427" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</g>
+
+<!-- 右下：快捷操作 -->
+<g id="右下 · 快捷操作">
+  <g id="按钮-布置房间">
+    <rect x="1329" y="916" width="228" height="76" rx="38" fill="#3B2418" opacity="0.24"/>
+    <rect x="1326" y="910" width="228" height="76" rx="38" fill="url(#gPanel)" stroke="#C9A87E" stroke-width="2"/>
+    <rect x="1332" y="916" width="216" height="64" rx="32" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.85"/>
+    <circle cx="1362" cy="951" r="26" fill="#3B2418" opacity="0.1"/>
+    <circle cx="1362" cy="948" r="26" fill="url(#gPurple)" stroke="#FFFDF4" stroke-width="3"/>
+    <g transform="translate(1362 948)">
+      <path d="M-14 2 L0 -10 L14 2 L10 5 L0 -4 L-10 5 Z" fill="#FFE4BC" stroke="#6B4B3A" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-10 2 V15 H10 V2" fill="#FFFBF0" stroke="#6B4B3A" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="-4" y="7" width="8" height="8" rx="2" fill="#C9AE7E" stroke="#6B4B3A" stroke-width="1.4"/>
+    </g>
+    <text x="1398" y="956" font-size="21" font-weight="800" fill="#4B3223">布置房间</text>
+  </g>
+
+  <g id="按钮-记录此刻">
+    <rect x="1572" y="912" width="332" height="92" rx="46" fill="#6B2A33" opacity="0.3"/>
+    <rect x="1568" y="902" width="332" height="92" rx="46" fill="url(#gRose)" stroke="#FFF6E6" stroke-width="3"/>
+    <rect x="1575" y="909" width="318" height="78" rx="39" fill="none" stroke="#FFC7B6" stroke-width="1.6" opacity="0.9"/>
+    <rect x="1600" y="908" width="250" height="16" rx="8" fill="#FFFFFF" opacity="0.12"/>
+    <circle cx="1616" cy="948" r="27" fill="#FFF7E8" stroke="#FFD5C5" stroke-width="2"/>
+    <g transform="translate(1616 948)">
+      <rect x="-15" y="-9" width="30" height="22" rx="6" fill="#FF9A8E" stroke="#6E3B3D" stroke-width="2.2"/>
+      <path d="M-7 -9 l3 -6 h8 l3 6" fill="#FF9A8E" stroke="#6E3B3D" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="-2" cy="2" r="7" fill="#FFF3D6" stroke="#6E3B3D" stroke-width="2"/>
+      <circle cx="-2" cy="2" r="3" fill="#7FB2D5"/>
+      <circle cx="-5" cy="-1" r="1.3" fill="#FFFFFF"/>
+      <circle cx="10" cy="-3" r="1.8" fill="#FFE08A"/>
+    </g>
+    <text x="1656" y="958" font-size="28" font-weight="800" fill="#FFFDF4" letter-spacing="2">记录此刻</text>
+    <path d="M1862 924 l3.2 7.2 7.2 3.2 -7.2 3.2 -3.2 7.2 -3.2 -7.2 -7.2 -3.2 7.2 -3.2 Z" fill="#FFEBB0"/>
+    <path d="M1840 953 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#FFE3A3" opacity="0.9"/>
+  </g>
+</g>
+
+<!-- 左下：操作提示 -->
+<g id="左下 · 操作提示">
+  <rect x="48" y="968" width="430" height="50" rx="25" fill="#3B2418" opacity="0.2"/>
+  <rect x="48" y="964" width="430" height="50" rx="25" fill="#FFFBF2" opacity="0.94" stroke="#D9C3A2" stroke-width="1.5"/>
+  <circle cx="76" cy="989" r="13" fill="#FFE7CC" stroke="#E2B98A" stroke-width="1.5"/>
+  <text x="76" y="994" text-anchor="middle" font-size="15" font-weight="800" fill="#B07B4E">i</text>
+  <text x="98" y="995" font-size="15" fill="#7A5A42">点击「布置房间」摆放收藏品，再点一次完成</text>
+</g>
+</svg>

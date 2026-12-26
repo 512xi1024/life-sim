@@ -1,0 +1,50 @@
+import { getDb } from "../db";
+import type { StoredFile, UserProfile } from "../../types";
+
+export const SETTING_KEYS = {
+  profile: "profile",
+  initialized: "initialized",
+  reduceMotion: "reduceMotion",
+  soundEnabled: "soundEnabled",
+  /** 首页白噪音（鸟鸣 / 虫鸣 / 风过林梢）是否开启（boolean，默认 false） */
+  ambientEnabled: "ambientEnabled",
+  /** AvatarConfig（换装形象：发型/发色/面部/衣服），存 settings 表避免 DB 迁移 */
+  avatar: "avatar",
+  /** 已掉落的衣橱部件 id 数组（string[]），基础部件不在此列、始终可用 */
+  wardrobeOwned: "wardrobeOwned",
+  /** 桌面宠物是否开启（boolean，默认 true） */
+  petEnabled: "petEnabled",
+  /** 桌面宠物 idle 提醒阈值（分钟，number，默认 10） */
+  petIdleMinutes: "petIdleMinutes",
+  /** 开场引导故事是否已完成（boolean，默认 false；未完成时首次启动显示 onboarding） */
+  onboardingCompleted: "onboardingCompleted",
+} as const;
+
+export const userRepo = {
+  async getSetting<T>(key: string): Promise<T | undefined> {
+    const row = await getDb().settings.get(key);
+    return row?.value as T | undefined;
+  },
+  async setSetting(key: string, value: unknown): Promise<void> {
+    await getDb().settings.put({ key, value });
+  },
+  async getProfile(): Promise<UserProfile | undefined> {
+    return this.getSetting<UserProfile>(SETTING_KEYS.profile);
+  },
+  async setProfile(profile: UserProfile): Promise<void> {
+    await this.setSetting(SETTING_KEYS.profile, profile);
+  },
+
+  async getFile(id: string): Promise<StoredFile | undefined> {
+    return getDb().files.get(id);
+  },
+  async addFile(file: StoredFile): Promise<void> {
+    await getDb().files.add(file);
+  },
+  async deleteFile(id: string): Promise<void> {
+    await getDb().files.delete(id);
+  },
+  async listFiles(): Promise<StoredFile[]> {
+    return getDb().files.toArray();
+  },
+};
