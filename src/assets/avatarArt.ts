@@ -107,6 +107,11 @@ export const HAIR_ART: Record<string, { thumb: string }> = {
 };
 
 export const OUTFITS: AvatarPartDef[] = [
+  { id: "art_outfit_1", name: "麦穗田园装" },
+  { id: "art_outfit_2", name: "小青蛙背带" },
+  { id: "art_outfit_3", name: "猫爪斗篷" },
+  { id: "art_outfit_4", name: "黑白洛丽塔" },
+  { id: "art_outfit_5", name: "雏菊工装" },
   { id: "outfit_tee", name: "白T恤" },
   { id: "outfit_sweater", name: "针织衫" },
   { id: "outfit_pajama", name: "睡衣" },
@@ -115,11 +120,20 @@ export const OUTFITS: AvatarPartDef[] = [
   { id: "outfit_cloak", name: "魔法披风" },
 ];
 
+/** 美术版衣服缩略图（与美术版脸、发型组成三件套合照）。 */
+export const OUTFIT_ART: Record<string, { thumb: string }> = {
+  art_outfit_1: { thumb: "/ui/wardrobe/outfits/art_outfit_1_thumb.webp" },
+  art_outfit_2: { thumb: "/ui/wardrobe/outfits/art_outfit_2_thumb.webp" },
+  art_outfit_3: { thumb: "/ui/wardrobe/outfits/art_outfit_3_thumb.webp" },
+  art_outfit_4: { thumb: "/ui/wardrobe/outfits/art_outfit_4_thumb.webp" },
+  art_outfit_5: { thumb: "/ui/wardrobe/outfits/art_outfit_5_thumb.webp" },
+};
+
 export const DEFAULT_AVATAR: AvatarConfig = {
   hairStyle: "art_hair_1",
   hairColor: "color_chestnut",
   face: "art_face_1",
-  outfit: "outfit_tee",
+  outfit: "art_outfit_1",
 };
 
 /* ---------------------------- 解析与优雅回退 ---------------------------- */
@@ -438,12 +452,13 @@ function hairColorSwatch(colorId: string): string {
  * @param size 输出 width/height 属性（默认 240；非法值回退 240）。
  */
 export function renderAvatar(config: AvatarConfig, size?: number): string {
-  // 美术版脸 + 美术版发型：直接使用预生成的合照立绘
+  // 美术版脸 + 美术版发型 + 美术版衣服：直接使用预生成的三件套立绘
   if (config && typeof config === "object") {
     const face = FACE_ART[config.face];
     const hair = HAIR_ART[config.hairStyle];
-    if (face && hair) {
-      return `/ui/wardrobe/looks/${config.face}_${config.hairStyle}.webp`;
+    const outfit = OUTFIT_ART[config.outfit];
+    if (face && hair && outfit) {
+      return `/ui/wardrobe/looks/${config.face}_${config.hairStyle}_${config.outfit}.webp`;
     }
   }
   const s =
@@ -468,6 +483,7 @@ export function renderPartPreview(
 ): string {
   if (kind === "hairStyle" && HAIR_ART[id]) return HAIR_ART[id].thumb;
   if (kind === "face" && FACE_ART[id]) return FACE_ART[id].thumb;
+  if (kind === "outfit" && OUTFIT_ART[id]) return OUTFIT_ART[id].thumb;
   const ctx = resolveConfig(base);
   if (kind === "hairColor") {
     const swatch = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="120" height="120">${hairColorSwatch(pickColorId(id))}</svg>`;

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { DEFAULT_AVATAR, HAIR_ART, resolveConfig, type AvatarConfig } from "../assets/avatarArt";
+import { DEFAULT_AVATAR, HAIR_ART, OUTFIT_ART, resolveConfig, type AvatarConfig } from "../assets/avatarArt";
 import { AppError } from "../domain/errors";
 import { SETTING_KEYS, userRepo } from "../infra/repositories/userRepo";
 import { isPartUnlocked, wardrobeService, type AvatarPartKind } from "../services/wardrobeService";
@@ -24,8 +24,9 @@ export const useAvatarStore = create<AvatarState>((set, get) => ({
     try {
       const stored = await userRepo.getSetting<Partial<AvatarConfig>>(SETTING_KEYS.avatar);
       const config = resolveConfig(stored && typeof stored === "object" ? stored : undefined);
-      // 旧存档的 SVG 发型没有美术版立绘：默认切到美术版第一套发型
+      // 旧存档的 SVG 发型/衣服没有美术版立绘：默认切到美术版第一套
       if (!HAIR_ART[config.hairStyle]) config.hairStyle = DEFAULT_AVATAR.hairStyle;
+      if (!OUTFIT_ART[config.outfit]) config.outfit = DEFAULT_AVATAR.outfit;
       set({ config, ready: true });
     } catch {
       // 读档失败不阻塞应用：用默认形象继续
