@@ -1,38 +1,29 @@
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  BookOpen,
-  Camera,
-  Feather,
-  Images,
-  ListTodo,
-  LoaderCircle,
-  Plus,
-  ScrollText,
-  Settings,
-  Sparkles,
-  Target,
-  Users,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { motion } from "framer-motion";
+import { LoaderCircle, Plus, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { renderAvatar } from "../assets/avatarArt";
+import { HAIR_STYLES, renderAvatar } from "../assets/avatarArt";
 import { MomentFormModal } from "../components/moments/MomentFormModal";
 import { JournalOverlay } from "../components/room/JournalOverlay";
 import { NotebookOverlay } from "../components/room/NotebookOverlay";
+import { PhotoWallOverlay } from "../components/room/PhotoWallOverlay";
+import { RoomOverlay } from "../components/room/RoomOverlay";
 import { todayKey } from "../domain/date";
 import { errorMessage } from "../domain/errors";
+import { normalizeDragOrder, useDragSort } from "../hooks/useDragSort";
+import { SETTING_KEYS, userRepo } from "../infra/repositories/userRepo";
 import { ambient } from "../services/ambientService";
 import { sound } from "../services/soundService";
 import { useAvatarStore } from "../stores/useAvatarStore";
 import { useCollectionStore } from "../stores/useCollectionStore";
 import { useMomentStore } from "../stores/useMomentStore";
+import { usePresenceStore } from "../stores/usePresenceStore";
 import { useProjectStore } from "../stores/useProjectStore";
 import { useTaskStore } from "../stores/useTaskStore";
 import { toast } from "../stores/useUIStore";
 import { useUserStore } from "../stores/useUserStore";
 import { TASK_CATEGORY_LABELS, type Task } from "../types";
+import "../styles/home-hud.css";
 
 /** 小魔女每日励志话语：按天轮换，温柔陪伴、不施压 */
 const ENCOURAGEMENTS = [
@@ -52,8 +43,6 @@ const ENCOURAGEMENTS = [
   "风会把好的东西带来的，耐心等等看。",
 ];
 
-const QUEST_SEGMENTS = 5;
-
 function greeting(): string {
   const hour = new Date().getHours();
   if (hour < 6) return "夜深了";
@@ -62,6 +51,20 @@ function greeting(): string {
   if (hour < 18) return "下午好";
   return "晚上好";
 }
+
+/** 左侧菜单默认顺序（拖拽排序后存 settings.homeMenuOrder，缺项/新增项由此兜底） */
+const DEFAULT_MENU_ORDER = [
+  "daily",
+  "study",
+  "notebook",
+  "journal",
+  "projects",
+  "moments",
+  "collection",
+  "photowall",
+  "dressup",
+  "friends",
+];
 
 function questChipLabel(task: Task): string {
   const base = TASK_CATEGORY_LABELS[task.category];
@@ -88,24 +91,21 @@ function levelFromStats(
 }
 
 /**
- * 首页：游戏式主中心（参考抽卡屏布局）。
- *
- * 左列：今日任务（可展开小窗）/ 线上自习室 / 随笔手账 / 魔女日记 / 长期项目；
- * 右列：个人主页入口（小魔女每日问候＋励志话语）/ 生活瞬间 / 收藏图鉴 / 好友摆放；
- * 中央：主视觉占位舞台（先用 CSS + 伙伴形象占位，之后替换成图片）；
- * 左下：只保留声音与设置。
- *
- * 原「我的小屋」房间场景（布置房间 / 摆放收藏品 / 3D 房间 / 照片墙）暂从首页移开，
- * 相关组件与数据层保留，待确认去向后再接回。
+ * 首页 游戏 HUD（按用户参考图重做）：
+ * 全屏女巫小屋场景；左侧锈橙色异形月牙色块 + 灰色条状菜单（点击「今日任务」向右展开小窗口）；
+ * 右上小魔女问候 + 励志话语（个人主页入口）；左下伙伴/声音/设置 icon；右下布置房间/记录此刻 icon。
  */
 export function HomePage() {
   const navigate = useNavigate();
-  const [questOpen, setQuestOpen] = useState(false);
   const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
   const [momentFormOpen, setMomentFormOpen] = useState(false);
-  const [sceneOverlay, setSceneOverlay] = useState<"notebook" | "journal" | null>(null);
+  const [sceneOverlay, setSceneOverlay] = useState<"notebook" | "journal" | "photowall" | null>(null);
+  const [roomOpen, setRoomOpen] = useState(false);
   const [soundMenuOpen, setSoundMenuOpen] = useState(false);
+  const [questOpen, setQuestOpen] = useState(false);
+  const [menuOrder, setMenuOrder] = useState<string[]>(DEFAULT_MENU_ORDER);
   const soundWrapRef = useRef<HTMLDivElement>(null);
+  const questWrapRef = useRef<HTMLDivElement>(null);
 
   const owned = useCollectionStore((s) => s.owned);
   const templates = useCollectionStore((s) => s.templates);
@@ -118,9 +118,14 @@ export function HomePage() {
   const soundEnabled = useUserStore((s) => s.soundEnabled);
   const ambientEnabled = useUserStore((s) => s.ambientEnabled);
   const avatarConfig = useAvatarStore((s) => s.config);
+  const petEnabled = usePresenceStore((s) => s.enabled);
 
   const today = todayKey();
   const avatarUrl = useMemo(() => renderAvatar(avatarConfig, 320), [avatarConfig]);
+  const hairstyleName = useMemo(
+    () => HAIR_STYLES.find((h) => h.id === avatarConfig.hairStyle)?.name ?? "伙伴",
+    [avatarConfig.hairStyle],
+  );
 
   useEffect(() => {
     void useCollectionStore.getState().load();
@@ -131,6 +136,21 @@ export function HomePage() {
     }
     void useUserStore.getState().loadStats().catch(() => undefined);
   }, [today]);
+
+  // 读取上次拖拽排序保存的左侧菜单顺序（未知 key 丢弃、新增 key 补到末尾）
+  useEffect(() => {
+    let cancelled = false;
+    void userRepo
+      .getSetting<unknown>(SETTING_KEYS.homeMenuOrder)
+      .then((saved) => {
+        if (cancelled || !saved) return;
+        setMenuOrder(normalizeDragOrder(DEFAULT_MENU_ORDER, saved));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // 点击声音菜单外部时收起
   useEffect(() => {
@@ -144,18 +164,36 @@ export function HomePage() {
     return () => document.removeEventListener("pointerdown", handlePointerDown, true);
   }, [soundMenuOpen]);
 
+  // 点击今日任务小窗口外部 / 按 Esc 时收起
+  useEffect(() => {
+    if (!questOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && questWrapRef.current?.contains(target)) return;
+      setQuestOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setQuestOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [questOpen]);
+
   const todayTasks = useMemo(
     () => tasks.filter((t) => t.dueDate === today).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     [tasks, today],
   );
   const pendingToday = todayTasks.filter((t) => t.status === "pending");
   const doneToday = todayTasks.filter((t) => t.status === "completed");
-  const questTasks = [...pendingToday, ...doneToday].slice(0, 5);
+  const questTasks = [...pendingToday, ...doneToday].slice(0, 6);
   const activeProjects = projects.filter((p) => p.status === "active");
   const ownedCount = owned.length;
   const templatesTotal = templates.length;
   const questRatio = todayTasks.length ? doneToday.length / todayTasks.length : 0;
-  const questFilled = Math.min(QUEST_SEGMENTS, Math.round(questRatio * QUEST_SEGMENTS));
   const level = useMemo(() => levelFromStats(stats, ownedCount), [stats, ownedCount]);
 
   const encouragement = useMemo(() => {
@@ -223,22 +261,26 @@ export function HomePage() {
     }
   };
 
-  const leftItems = [
+  const menuItems: Array<{
+    key: string;
+    label: string;
+    badge?: string;
+    onClick: () => void;
+  }> = [
     {
-      key: "task",
+      key: "daily",
       label: "今日任务",
-      Icon: ListTodo,
       badge: pendingToday.length ? String(pendingToday.length) : undefined,
       onClick: () => {
         sound.play("click");
+        setSoundMenuOpen(false);
         setQuestOpen((v) => !v);
       },
     },
-    { key: "study", label: "线上自习室", Icon: BookOpen, onClick: () => go("/study") },
+    { key: "study", label: "线上自习室", onClick: () => go("/study") },
     {
       key: "notebook",
       label: "随笔手账",
-      Icon: Feather,
       onClick: () => {
         sound.play("open");
         setSceneOverlay("notebook");
@@ -247,7 +289,6 @@ export function HomePage() {
     {
       key: "journal",
       label: "魔女日记",
-      Icon: ScrollText,
       onClick: () => {
         sound.play("open");
         setSceneOverlay("journal");
@@ -256,269 +297,323 @@ export function HomePage() {
     {
       key: "projects",
       label: "长期项目",
-      Icon: Target,
       badge: activeProjects.length ? String(activeProjects.length) : undefined,
       onClick: () => go("/projects"),
     },
-  ];
-
-  const rightItems = [
     {
       key: "moments",
       label: "生活瞬间",
-      Icon: Images,
       badge: moments.length ? String(moments.length) : undefined,
       onClick: () => go("/moments"),
     },
     {
       key: "collection",
       label: "收藏图鉴",
-      Icon: Sparkles,
       badge: `${ownedCount}/${templatesTotal}`,
       onClick: () => go("/collection"),
     },
-    { key: "friends", label: "好友摆放", Icon: Users, onClick: () => go("/friends") },
+    {
+      key: "photowall",
+      label: "照片墙",
+      onClick: () => {
+        sound.play("open");
+        setSceneOverlay("photowall");
+      },
+    },
+    { key: "dressup", label: "打扮伙伴", onClick: () => go("/dressup") },
+    { key: "friends", label: "好友拜访", onClick: () => go("/friends") },
   ];
 
+  const handleMenuReorder = (nextOrder: string[]) => {
+    const normalized = normalizeDragOrder(DEFAULT_MENU_ORDER, nextOrder);
+    setMenuOrder(normalized);
+    void userRepo.setSetting(SETTING_KEYS.homeMenuOrder, normalized).catch(() => undefined);
+  };
+
+  const dragSort = useDragSort({
+    items: menuItems,
+    order: menuOrder,
+    onReorder: handleMenuReorder,
+    onDragStart: () => {
+      setQuestOpen(false);
+      setSoundMenuOpen(false);
+    },
+  });
+
+  // 按保存的顺序渲染；菜单项集合变化（缺项/新增）时由 normalizeDragOrder 兜底
+  const menuByKey = new Map(menuItems.map((item) => [item.key, item]));
+  const orderedMenuItems = menuOrder
+    .map((key) => menuByKey.get(key))
+    .filter((item): item is (typeof menuItems)[number] => item !== undefined);
+
+  const now = new Date();
+
   return (
-    <div className="hub-home">
-      <div className="hub-backdrop" aria-hidden />
+    <div className="hh-home">
+      <div className="hh-backdrop" aria-hidden>
+        <img src="/ui/home/bg.webp" alt="" draggable={false} />
+      </div>
+      <p className="hh-sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {dragSort.liveMessage}
+      </p>
 
-      {/* 左列：功能入口 */}
-      <nav className="hub-left" aria-label="主菜单">
-        {leftItems.map((item) => {
-          const Icon = item.Icon;
-          return (
-            <div className="hub-left-item" key={item.key}>
-              <motion.button
+      {/* 右上：小魔女的每日问候 + 励志话语（个人主页入口） */}
+      <motion.button
+        type="button"
+        className="hh-profile"
+        whileTap={{ scale: 0.98 }}
+        onClick={() => go("/profile")}
+        aria-label="打开个人主页"
+      >
+        <span className="hh-profile-text">
+          <span className="hh-profile-name">
+            {profile?.nickname || "小屋主人"}
+            <em className="hh-profile-lv">Lv.{level}</em>
+          </span>
+          <span className="hh-profile-greeting">
+            {greeting()} · {now.getMonth() + 1}月{now.getDate()}日
+          </span>
+          <span className="hh-profile-quote">「{encouragement}」</span>
+        </span>
+        <span className="hh-profile-avatar">
+          <img src={avatarUrl} alt="" draggable={false} />
+        </span>
+      </motion.button>
+
+      {/* 左侧：锈橙异形月牙色块（右缘内凹大圆弧）+ 灰色条状菜单 */}
+      <nav className="hh-sidebar" aria-label="小屋手册">
+        <svg className="hh-sidebar-shape" viewBox="0 0 500 900" preserveAspectRatio="none" aria-hidden focusable="false">
+          <defs>
+            <linearGradient id="hh-sidebar-grad" x1="0" y1="0" x2="0.7" y2="1">
+              <stop offset="0" stopColor="#c16327" />
+              <stop offset="0.55" stopColor="#b8571f" />
+              <stop offset="1" stopColor="#a94a18" />
+            </linearGradient>
+          </defs>
+          <path d="M0 0 H500 A938 938 0 0 0 500 900 H0 Z" fill="url(#hh-sidebar-grad)" />
+        </svg>
+        <div className="hh-sidebar-list" ref={dragSort.listRef}>
+          {orderedMenuItems.map((item) => (
+            <div
+              key={item.key}
+              className="hh-menu-wrap"
+              data-key={item.key}
+              ref={item.key === "daily" ? questWrapRef : undefined}
+            >
+              <button
+                ref={dragSort.getCardRef(item.key)}
                 type="button"
-                className={`hub-card${item.key === "task" && questOpen ? " is-active" : ""}`}
-                whileTap={{ scale: 0.97 }}
-                onClick={item.onClick}
-                aria-expanded={item.key === "task" ? questOpen : undefined}
+                className={`hh-menu-item${item.key === "daily" && questOpen ? " is-open" : ""}`}
+                data-key={item.key}
+                onClick={() => {
+                  if (dragSort.shouldSuppressClick()) return;
+                  item.onClick();
+                }}
+                onPointerDown={(event) => dragSort.onItemPointerDown(item.key, event)}
+                onKeyDown={(event) => dragSort.onItemKeyDown(item.key, event)}
+                aria-grabbed={dragSort.draggingKey === item.key}
+                aria-expanded={item.key === "daily" ? questOpen : undefined}
+                aria-haspopup={item.key === "daily" ? "dialog" : undefined}
+                title="按住拖动排序，Alt+↑/↓ 也可移动"
               >
-                <span className="hub-card-icon">
-                  <Icon size={22} strokeWidth={2.1} aria-hidden />
+                <span className="hh-menu-grip" aria-hidden>
+                  ⠿
                 </span>
-                <span className="hub-card-label">{item.label}</span>
-                {item.badge !== undefined && <span className="hub-card-badge">{item.badge}</span>}
-              </motion.button>
+                <span className="hh-menu-label">{item.label}</span>
+                {item.badge !== undefined && <span className="hh-menu-count">{item.badge}</span>}
+              </button>
 
-              {/* 今日任务：展开成小窗口 */}
-              {item.key === "task" && (
-                <AnimatePresence>
-                  {questOpen && (
-                    <motion.div
-                      className="hub-task-pop"
-                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                      transition={{ duration: 0.16 }}
-                      role="dialog"
-                      aria-label="今日任务"
-                    >
-                      <div className="hub-task-head">
-                        <span className="hub-task-title">今日任务</span>
-                        <span className="hub-task-count">
-                          {doneToday.length} / {todayTasks.length}
-                        </span>
-                      </div>
-                      <div className="hub-task-segments" aria-hidden>
-                        {Array.from({ length: QUEST_SEGMENTS }, (_, index) => (
-                          <span key={index} className={index < questFilled ? "is-done" : undefined} />
-                        ))}
-                      </div>
+              {item.key === "daily" && questOpen && (
+                <motion.div
+                  className="hh-quest-pop"
+                  role="dialog"
+                  aria-label="今日任务"
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <div className="hh-quests-head">
+                    <span className="hh-quests-title">今日任务</span>
+                    <span className="hh-quests-count">
+                      {doneToday.length} / {todayTasks.length}
+                    </span>
+                  </div>
+                  <div className="hh-quests-bar" aria-hidden>
+                    <span style={{ width: `${Math.round(questRatio * 100)}%` }} />
+                  </div>
 
-                      {!tasksLoaded && <p className="hub-task-empty">正在整理今天的任务…</p>}
-                      {tasksLoaded && todayTasks.length === 0 && (
-                        <div className="hub-task-empty">
-                          <p>今天还没有任务</p>
-                          <button type="button" className="hub-task-empty-btn" onClick={() => go("/daily")}>
-                            <Plus size={15} aria-hidden />
-                            去安排一件小事
-                          </button>
-                        </div>
-                      )}
-                      {tasksLoaded && todayTasks.length > 0 && (
-                        <ul className="hub-task-list">
-                          {questTasks.map((task) => {
-                            const done = task.status === "completed";
-                            const busy = busyTaskId === task.id;
-                            return (
-                              <li key={task.id}>
-                                <div className={`hub-task-item${done ? " is-done" : ""}`}>
-                                  <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => void handleToggleTask(task)}
-                                    aria-pressed={done}
-                                    aria-label={done ? `撤销完成：${task.title}` : `完成任务：${task.title}`}
-                                    className={`hub-task-check${done ? " is-done" : ""}`}
-                                  >
-                                    {busy ? (
-                                      <LoaderCircle size={15} className="animate-spin" aria-hidden />
-                                    ) : done ? (
-                                      "✓"
-                                    ) : null}
-                                  </button>
-                                  <span className="hub-task-item-title" title={task.title}>
-                                    {task.title}
-                                  </span>
-                                  <span className="hub-task-chip" data-cat={task.category}>
-                                    {questChipLabel(task)}
-                                  </span>
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-
-                      <button type="button" className="hub-task-all" onClick={() => go("/daily")}>
-                        全部任务 ›
+                  {!tasksLoaded && <p className="hh-quests-empty">正在整理今天的任务…</p>}
+                  {tasksLoaded && todayTasks.length === 0 && (
+                    <div className="hh-quests-empty">
+                      <p>今天还没有任务</p>
+                      <button type="button" className="hh-quests-empty-btn" onClick={() => go("/daily")}>
+                        <Plus size={15} aria-hidden />
+                        去安排一件小事
                       </button>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
+                  {tasksLoaded && todayTasks.length > 0 && (
+                    <ul className="hh-quest-list">
+                      {questTasks.map((task) => {
+                        const done = task.status === "completed";
+                        const busy = busyTaskId === task.id;
+                        return (
+                          <li key={task.id}>
+                            <div className={`hh-quest-item${done ? " is-done" : ""}`}>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleToggleTask(task)}
+                                aria-pressed={done}
+                                aria-label={done ? `撤销完成：${task.title}` : `完成任务：${task.title}`}
+                                className={`hh-quest-check${done ? " is-done" : ""}`}
+                              >
+                                {busy ? (
+                                  <LoaderCircle size={14} className="animate-spin" aria-hidden />
+                                ) : done ? (
+                                  "✓"
+                                ) : null}
+                              </button>
+                              <span className="hh-quest-title" title={task.title}>
+                                {task.title}
+                              </span>
+                              <span className="hh-quest-chip" data-cat={task.category}>
+                                {questChipLabel(task)}
+                              </span>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+
+                  <div className="hh-drop-hint">
+                    <Sparkles size={15} aria-hidden />
+                    <span>完成番茄钟专注，即可掉落换装部件、收藏品与家具 ✦</span>
+                  </div>
+                  <button type="button" className="hh-quests-all" onClick={() => go("/daily")}>
+                    全部任务 ›
+                  </button>
+                </motion.div>
               )}
             </div>
-          );
-        })}
+          ))}
+        </div>
       </nav>
 
-      {/* 中央：主视觉占位舞台（之后替换成图片） */}
-      <div className="hub-stage">
-        <div className="hub-stage-glow" aria-hidden />
-        <button
-          type="button"
-          className="hub-stage-avatar"
-          onClick={() => go("/dressup")}
-          title="打理伙伴形象"
-          aria-label="打理伙伴形象（换装）"
-        >
-          <img src={avatarUrl} alt="你的伙伴" draggable={false} />
-        </button>
-        <p className="hub-stage-hint">主视觉占位 · 稍后替换成图片</p>
-        <button
-          type="button"
-          className="hub-record"
-          onClick={() => {
-            sound.play("click");
-            setMomentFormOpen(true);
-          }}
-        >
-          <Camera size={17} aria-hidden />
-          记录此刻
-        </button>
-      </div>
-
-      {/* 右列：个人与收藏入口 */}
-      <aside className="hub-right">
+      {/* 左下 icon：伙伴 / 声音 / 设置 */}
+      <div className="hh-corner-left">
         <motion.button
           type="button"
-          className="hub-profile"
-          whileTap={{ scale: 0.98 }}
-          onClick={() => go("/profile")}
-          aria-label="打开个人主页"
+          className="hh-corner-btn hh-corner-partner"
+          whileTap={{ scale: 0.9 }}
+          onClick={() => go("/dressup")}
+          aria-label={`你的伙伴（${hairstyleName}），${petEnabled ? "桌面宠物陪伴中" : "点击去打扮"}`}
+          title={`你的伙伴 · ${hairstyleName} · 去打扮`}
         >
-          <span className="hub-profile-avatar">
-            <img src={avatarUrl} alt="" draggable={false} />
-          </span>
-          <span className="hub-profile-text">
-            <span className="hub-profile-name">
-              {profile?.nickname || "小屋主人"}
-              <em className="hub-profile-lv">Lv.{level}</em>
-            </span>
-            <span className="hub-profile-greeting">{greeting()}，小魔女有一句话想说——</span>
-            <span className="hub-profile-enc">{encouragement}</span>
-          </span>
+          <img src={avatarUrl} alt="" draggable={false} />
         </motion.button>
 
-        {rightItems.map((item) => {
-          const Icon = item.Icon;
-          return (
-            <motion.button
-              type="button"
-              className="hub-card"
-              key={item.key}
-              whileTap={{ scale: 0.97 }}
-              onClick={item.onClick}
-            >
-              <span className="hub-card-icon">
-                <Icon size={22} strokeWidth={2.1} aria-hidden />
-              </span>
-              <span className="hub-card-label">{item.label}</span>
-              {item.badge !== undefined && <span className="hub-card-badge">{item.badge}</span>}
-            </motion.button>
-          );
-        })}
-      </aside>
-
-      {/* 左下：只保留声音与设置 */}
-      <div className="hub-bottom">
-        <div className="hub-sound-wrap" ref={soundWrapRef}>
+        <div className="hh-sound-wrap" ref={soundWrapRef}>
           <button
             type="button"
-            className={`hub-round${!ambientEnabled && !soundEnabled ? " is-off" : ""}`}
+            className={`hh-corner-btn is-icon${!ambientEnabled && !soundEnabled ? " is-dim" : ""}`}
             onClick={() => {
               sound.play("click");
               setSoundMenuOpen((v) => !v);
             }}
             aria-label="声音设置"
             aria-expanded={soundMenuOpen}
-            title="声音设置"
+            aria-pressed={ambientEnabled || soundEnabled}
+            title={ambientEnabled || soundEnabled ? "声音已开启 · 声音设置" : "声音已关闭 · 声音设置"}
           >
-            {soundEnabled || ambientEnabled ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
+            <img
+              src={ambientEnabled || soundEnabled ? "/ui/home/icon-sound-on.png" : "/ui/home/icon-sound-off.png"}
+              alt=""
+              draggable={false}
+            />
           </button>
           {soundMenuOpen && (
-            <div className="hub-sound-pop" role="dialog" aria-label="声音设置">
+            <div className="hh-sound-pop" role="dialog" aria-label="声音设置">
               <button
                 type="button"
-                className="hub-sound-row"
+                className="hh-sound-row"
                 role="switch"
                 aria-checked={ambientEnabled}
                 onClick={() => void handleToggleAmbient()}
               >
-                <span className="hub-sound-row-text">
+                <span className="hh-sound-row-text">
                   <strong>白噪音</strong>
                   <small>鸟鸣 · 虫鸣 · 风过林梢</small>
                 </span>
-                <span className={`hub-switch${ambientEnabled ? " is-on" : ""}`} aria-hidden>
+                <span className={`hh-switch${ambientEnabled ? " is-on" : ""}`} aria-hidden>
                   <span />
                 </span>
               </button>
               <button
                 type="button"
-                className="hub-sound-row"
+                className="hh-sound-row"
                 role="switch"
                 aria-checked={soundEnabled}
                 onClick={() => void handleToggleSound()}
               >
-                <span className="hub-sound-row-text">
+                <span className="hh-sound-row-text">
                   <strong>操作音效</strong>
                   <small>点击与完成提示音</small>
                 </span>
-                <span className={`hub-switch${soundEnabled ? " is-on" : ""}`} aria-hidden>
+                <span className={`hh-switch${soundEnabled ? " is-on" : ""}`} aria-hidden>
                   <span />
                 </span>
               </button>
             </div>
           )}
         </div>
+
         <button
           type="button"
-          className="hub-round"
+          className="hh-corner-btn is-icon"
           onClick={() => go("/settings")}
           aria-label="设置与备份"
           title="设置与备份"
         >
-          <Settings size={20} aria-hidden />
+          <img src="/ui/home/icon-settings.png" alt="" draggable={false} />
         </button>
       </div>
 
-      {/* 浮层：随笔手账 / 魔女日记 / 记录此刻 */}
+      {/* 右下 icon：布置房间 / 记录此刻 */}
+      <div className="hh-corner-right">
+        <motion.button
+          type="button"
+          className="hh-corner-btn is-icon"
+          whileTap={{ scale: 0.9 }}
+          onClick={() => {
+            sound.play("open");
+            setRoomOpen(true);
+          }}
+          aria-label="布置房间"
+          title="布置房间"
+        >
+          <img src="/ui/home/icon-room.svg" alt="" draggable={false} />
+        </motion.button>
+        <motion.button
+          type="button"
+          className="hh-corner-btn is-icon"
+          whileTap={{ scale: 0.9 }}
+          onClick={() => {
+            sound.play("click");
+            setMomentFormOpen(true);
+          }}
+          aria-label="记录此刻"
+          title="记录此刻"
+        >
+          <img src="/ui/home/icon-record.png" alt="" draggable={false} />
+        </motion.button>
+      </div>
+
+      {/* 浮层：随笔手账 / 魔女日记 / 照片墙 / 记录此刻 / 布置房间 */}
       <NotebookOverlay open={sceneOverlay === "notebook"} onClose={() => setSceneOverlay(null)} />
       <JournalOverlay open={sceneOverlay === "journal"} onClose={() => setSceneOverlay(null)} />
+      <PhotoWallOverlay open={sceneOverlay === "photowall"} onClose={() => setSceneOverlay(null)} />
       <MomentFormModal
         open={momentFormOpen}
         entry={null}
@@ -527,6 +622,7 @@ export function HomePage() {
           void useMomentStore.getState().refresh();
         }}
       />
+      <RoomOverlay open={roomOpen} onClose={() => setRoomOpen(false)} />
     </div>
   );
 }

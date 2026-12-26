@@ -32,7 +32,8 @@ function ToastCard({ item }: { item: ToastItem }) {
       exit={{ opacity: 0, y: -10, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 420, damping: 30 }}
       role={item.kind === "error" ? "alert" : "status"}
-      className={`pointer-events-auto flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[13.5px] font-medium shadow-[0_10px_28px_rgba(60,47,38,0.28)] max-w-[min(92vw,440px)] ${STYLES[item.kind]}`}
+      data-kind={item.kind}
+      className={`cozy-toast pointer-events-auto flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[13.5px] font-medium shadow-[0_10px_28px_rgba(60,47,38,0.28)] max-w-[min(92vw,440px)] ${STYLES[item.kind]}`}
     >
       <Icon size={17} className="shrink-0" aria-hidden />
       <span className="min-w-0 break-words">{item.message}</span>

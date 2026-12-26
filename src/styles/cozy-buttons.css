@@ -1,0 +1,316 @@
+/* ============================================================
+   手绘木牌 / 纸片按钮皮肤（参考用户提供的手绘游戏 UI kit）
+   - 暖棕描边 + 纸片/木牌质感 + 底部厚边 + 微微不规则圆角
+   - 覆盖：.qp-btn / .btn / .icon-btn / .qp-tab / .chip-btn /
+           .dl-mini-btn / .dl-icon-btn
+   - 首页专用按钮（.hh-*）在 home-hud.css 中单独定义
+   ============================================================ */
+
+:root {
+  --cozy-wood-1: #a06b3d;
+  --cozy-wood-2: #85552e;
+  --cozy-wood-3: #6c4121;
+  --cozy-wood-edge: #4b3018;
+  --cozy-wood-slab: #3b250f;
+  --cozy-wood-ink: #fdf1d7;
+  --cozy-paper-1: #fdf6e6;
+  --cozy-paper-2: #f4e3c2;
+  --cozy-paper-edge: #b28e5e;
+  --cozy-paper-slab: #c4a77a;
+  --cozy-paper-ink: #5a3e23;
+  --cozy-honey-1: #ffe9b8;
+  --cozy-honey-2: #f4d28a;
+  --cozy-honey-edge: #b8894a;
+  --cozy-honey-slab: #d3ad6c;
+  --cozy-red-1: #c97d58;
+  --cozy-red-2: #a85c37;
+  --cozy-red-edge: #6f3a20;
+  --cozy-red-slab: #5a2d16;
+  --cozy-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 36'%3E%3Cg stroke='%235a4326' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath fill='%23d9c79f' d='M30 24C20 10 7 7 3 8c1 7 6 17 18 20'/%3E%3Cpath fill='%238fa267' d='M33 23c7-10 19-14 29-13-2 9-9 18-22 20'/%3E%3Cpath fill='%23a9b97e' d='M30 20c-3-8-1-15 2-19 5 5 6 12 3 19'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- 纸片按钮（默认） ---------- */
+.qp-btn,
+.btn,
+.qp-tab,
+.dl-mini-btn,
+.chip-btn:not(.selected),
+.qp-btn.ghost,
+.btn-ghost,
+.btn-soft,
+.icon-btn.solid,
+.icon-btn:not([class*="bg-"]):not([class*="text-"]) {
+  border: 2px solid var(--cozy-paper-edge);
+  background:
+    radial-gradient(120% 140% at 20% 0%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, var(--cozy-paper-1) 0%, var(--cozy-paper-2) 100%);
+  color: var(--cozy-paper-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 3px 0 var(--cozy-paper-slab),
+    0 6px 12px rgba(58, 38, 20, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transition:
+    transform 0.14s ease,
+    background 0.14s ease,
+    box-shadow 0.14s ease,
+    filter 0.14s ease;
+}
+
+.qp-btn,
+.btn,
+.qp-tab,
+.dl-mini-btn,
+.chip-btn {
+  border-radius: 16px 21px 14px 19px / 19px 14px 21px 16px;
+}
+
+.qp-btn.small,
+.qp-tab.small {
+  border-radius: 12px 15px 11px 14px / 14px 11px 15px 12px;
+}
+
+.icon-btn,
+.icon-btn.solid {
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+}
+
+/* 纸片按钮 hover */
+.qp-btn:hover,
+.btn:hover:not(:disabled),
+.qp-tab:hover,
+.dl-mini-btn:hover,
+.chip-btn:hover,
+.btn-ghost:hover:not(:disabled),
+.btn-soft:hover:not(:disabled),
+.icon-btn.solid:hover:not(:disabled),
+.icon-btn:not([class*="bg-"]):not([class*="text-"]):hover:not(:disabled) {
+  background:
+    radial-gradient(120% 140% at 20% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #fffbf0 0%, #f7e8ca 100%);
+  color: var(--cozy-paper-ink);
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 0 var(--cozy-paper-slab),
+    0 8px 14px rgba(58, 38, 20, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* 纸片按钮 active / disabled */
+.qp-btn:active,
+.btn:active:not(:disabled),
+.qp-tab:active,
+.dl-mini-btn:active,
+.chip-btn:active,
+.icon-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 var(--cozy-paper-slab),
+    0 2px 4px rgba(58, 38, 20, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.btn:disabled,
+.qp-btn:disabled,
+.icon-btn:disabled,
+.dl-mini-btn:disabled {
+  opacity: 0.55;
+  filter: saturate(0.6);
+  transform: none;
+}
+
+/* ---------- 木牌按钮（主操作 / 选中态） ---------- */
+.qp-btn.primary,
+.btn-primary,
+.qp-tab.is-active,
+.dl-mini-btn.is-active,
+.chip-btn.selected {
+  border: 2px solid var(--cozy-wood-edge);
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 255, 255, 0.055) 0 2px,
+      rgba(0, 0, 0, 0) 2px 11px
+    ),
+    linear-gradient(180deg, var(--cozy-wood-1) 0%, var(--cozy-wood-2) 48%, var(--cozy-wood-3) 100%);
+  color: var(--cozy-wood-ink);
+  text-shadow: 0 1px 0 rgba(48, 26, 10, 0.55);
+  box-shadow:
+    0 3px 0 var(--cozy-wood-slab),
+    0 7px 14px rgba(36, 20, 8, 0.35),
+    inset 0 1px 0 rgba(255, 224, 178, 0.28),
+    inset 0 -3px 0 rgba(48, 26, 10, 0.3);
+}
+
+.qp-btn.primary:hover,
+.btn-primary:hover:not(:disabled),
+.qp-tab.is-active:hover,
+.dl-mini-btn.is-active:hover,
+.chip-btn.selected:hover {
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 255, 255, 0.06) 0 2px,
+      rgba(0, 0, 0, 0) 2px 11px
+    ),
+    linear-gradient(180deg, #ad7745 0%, #905e33 48%, #764823 100%);
+  color: var(--cozy-wood-ink);
+  filter: none;
+}
+
+/* 蜜糖纸（黄色按钮 / Continue 纸牌感） */
+.qp-btn.yellow {
+  border: 2px solid var(--cozy-honey-edge);
+  background:
+    radial-gradient(120% 140% at 20% 0%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, var(--cozy-honey-1) 0%, var(--cozy-honey-2) 100%);
+  color: #5a3e23;
+  box-shadow:
+    0 3px 0 var(--cozy-honey-slab),
+    0 6px 12px rgba(120, 82, 24, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.qp-btn.yellow:hover {
+  background:
+    radial-gradient(120% 140% at 20% 0%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #fff0c8 0%, #f8d996 100%);
+  transform: translateY(-1px);
+}
+
+/* 暖陶木牌（强调操作 / terracotta） */
+.btn-terracotta {
+  border: 2px solid #703e20;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 255, 255, 0.055) 0 2px,
+      rgba(0, 0, 0, 0) 2px 11px
+    ),
+    linear-gradient(180deg, #c68352 0%, #ad6339 50%, #95502c 100%);
+  color: var(--cozy-wood-ink);
+  text-shadow: 0 1px 0 rgba(60, 30, 12, 0.5);
+  box-shadow:
+    0 3px 0 #6b371b,
+    0 6px 12px rgba(120, 62, 26, 0.3),
+    inset 0 1px 0 rgba(255, 226, 186, 0.3);
+}
+
+.btn-terracotta:hover:not(:disabled) {
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 255, 255, 0.06) 0 2px,
+      rgba(0, 0, 0, 0) 2px 11px
+    ),
+    linear-gradient(180deg, #cf8d5b 0%, #b76c41 50%, #a25932 100%);
+  color: var(--cozy-wood-ink);
+}
+
+/* 红棕木牌（危险操作） */
+.qp-btn.danger,
+.btn-danger {
+  border: 2px solid var(--cozy-red-edge);
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 255, 255, 0.05) 0 2px,
+      rgba(0, 0, 0, 0) 2px 11px
+    ),
+    linear-gradient(180deg, var(--cozy-red-1) 0%, var(--cozy-red-2) 100%);
+  color: var(--cozy-wood-ink);
+  text-shadow: 0 1px 0 rgba(56, 24, 10, 0.5);
+  box-shadow:
+    0 3px 0 var(--cozy-red-slab),
+    0 6px 12px rgba(90, 40, 20, 0.28),
+    inset 0 1px 0 rgba(255, 220, 190, 0.25);
+}
+
+.qp-btn.danger:hover,
+.btn-danger:hover:not(:disabled) {
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 255, 255, 0.05) 0 2px,
+      rgba(0, 0, 0, 0) 2px 11px
+    ),
+    linear-gradient(180deg, #d38a63 0%, #b46841 100%);
+  color: var(--cozy-wood-ink);
+}
+
+.btn-danger-ghost {
+  border: 2px solid #bf8a76;
+  background: linear-gradient(180deg, #fbecdf 0%, #f3d9c9 100%);
+  color: #9c4a35;
+  box-shadow:
+    0 3px 0 #d9b3a0,
+    0 5px 10px rgba(90, 50, 30, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff3e9 0%, #f7e1d3 100%);
+  color: #9c4a35;
+}
+
+/* ---------- 手绘小圆图标按钮 ---------- */
+.icon-btn {
+  border: 2px solid var(--cozy-paper-edge);
+  background:
+    radial-gradient(120% 140% at 20% 0%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, var(--cozy-paper-1) 0%, var(--cozy-paper-2) 100%);
+  color: var(--cozy-paper-ink);
+  box-shadow:
+    0 2px 0 var(--cozy-paper-slab),
+    0 4px 8px rgba(58, 38, 20, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* 小号行内图标按钮（日常列表里的编辑/删除等） */
+.dl-icon-btn {
+  border: 1.5px solid transparent;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  color: #7a5d3c;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.dl-icon-btn:hover {
+  background: linear-gradient(180deg, #fdf6e6 0%, #f4e3c2 100%);
+  border-color: var(--cozy-paper-edge);
+  color: var(--cozy-paper-ink);
+  box-shadow: 0 2px 0 var(--cozy-paper-slab);
+}
+
+.dl-icon-btn.is-danger:hover {
+  background: linear-gradient(180deg, #fbeadf 0%, #f3d8c8 100%);
+  border-color: #bf8a76;
+  color: #9c4a35;
+}
+
+/* ---------- 焦点环 ---------- */
+.qp-btn:focus-visible,
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.qp-tab:focus-visible,
+.chip-btn:focus-visible,
+.dl-mini-btn:focus-visible,
+.dl-icon-btn:focus-visible {
+  outline: 2px solid #7a4c26;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qp-btn,
+  .btn,
+  .icon-btn,
+  .qp-tab,
+  .chip-btn,
+  .dl-mini-btn,
+  .dl-icon-btn {
+    transition: none;
+  }
+}

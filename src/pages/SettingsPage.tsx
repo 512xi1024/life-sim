@@ -361,7 +361,7 @@ export function SettingsPage() {
                 aria-label="音效"
                 disabled={soundBusy}
                 onClick={() => void handleToggleSound()}
-                className={`relative h-8 w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${
+                className={`cozy-switch relative h-8 w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${
                   soundEnabled ? "bg-forest" : "bg-ink-faint/45"
                 }`}
               >
@@ -390,7 +390,7 @@ export function SettingsPage() {
                 aria-label="减少动效"
                 disabled={reduceBusy}
                 onClick={() => void handleToggleReduceMotion()}
-                className={`relative h-8 w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${
+                className={`cozy-switch relative h-8 w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${
                   reduceMotion ? "bg-forest" : "bg-ink-faint/45"
                 }`}
               >

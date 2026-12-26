@@ -1,0 +1,67 @@
+import { X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useCollectionStore } from "../../stores/useCollectionStore";
+import { useRoomStore } from "../../stores/useRoomStore";
+import type { RoomSlot } from "../../types";
+import { SlotPickerModal } from "../collection/SlotPickerModal";
+import { RoomScene, type PlacedRoomEntry } from "./RoomScene";
+
+/**
+ * 「布置房间」浮层：全屏展示 2D 分层房间，点击空展示位摆放收藏品、
+ * 点击已摆放的可替换 / 移动。摆放数据来自 roomItems 表，立即保存。
+ */
+export function RoomOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const roomItems = useRoomStore((s) => s.items);
+  const owned = useCollectionStore((s) => s.owned);
+  const templates = useCollectionStore((s) => s.templates);
+  const [pickerSlot, setPickerSlot] = useState<RoomSlot | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    void useRoomStore.getState().load();
+    void useCollectionStore.getState().load();
+  }, [open]);
+
+  const placed = useMemo<PlacedRoomEntry[]>(() => {
+    const templateMap = new Map(templates.map((t) => [t.id, t]));
+    const ownedMap = new Map(owned.map((o) => [o.id, o]));
+    const result: PlacedRoomEntry[] = [];
+    for (const item of roomItems) {
+      const uc = ownedMap.get(item.collectibleId);
+      const template = uc ? templateMap.get(uc.templateId) : undefined;
+      if (!template) continue;
+      result.push({
+        slotId: item.slotId,
+        templateId: template.id,
+        name: template.name,
+        imageUrl: template.imageUrl,
+      });
+    }
+    return result;
+  }, [roomItems, owned, templates]);
+
+  if (!open) return null;
+
+  return (
+    <div className="room-overlay" role="dialog" aria-modal="true" aria-label="布置房间">
+      <div className="room-overlay-head">
+        <div className="room-overlay-headtext">
+          <strong>布置房间</strong>
+          <small>点击空展示位摆放收藏品；点击已摆放的可替换或移动</small>
+        </div>
+        <button type="button" className="room-overlay-close" onClick={onClose} aria-label="关闭布置房间">
+          <X size={18} aria-hidden />
+        </button>
+      </div>
+      <div className="room-overlay-stage">
+        <RoomScene
+          placed={placed}
+          mode="home"
+          onEmptySlotClick={(slot) => setPickerSlot(slot)}
+          onPlacedClick={(slot) => setPickerSlot(slot)}
+        />
+      </div>
+      <SlotPickerModal open={pickerSlot !== null} slot={pickerSlot} onClose={() => setPickerSlot(null)} />
+    </div>
+  );
+}

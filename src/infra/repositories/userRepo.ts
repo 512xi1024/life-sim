@@ -18,6 +18,8 @@ export const SETTING_KEYS = {
   petIdleMinutes: "petIdleMinutes",
   /** 开场引导故事是否已完成（boolean，默认 false；未完成时首次启动显示 onboarding） */
   onboardingCompleted: "onboardingCompleted",
+  /** 首页左侧菜单顺序（string[]，拖拽排序后保存；缺省见 HomePage 的 DEFAULT_MENU_ORDER） */
+  homeMenuOrder: "homeMenuOrder",
 } as const;
 
 export const userRepo = {

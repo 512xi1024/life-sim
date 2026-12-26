@@ -1,0 +1,639 @@
+/* ============================================================
+   手绘奶油木框主题（cozy-theme）
+   - 参考 design/ui-style-reference.png：暖奶油底、棕色手绘描边、
+     木框纸页、纸牌按钮、蘑菇/叶芽/小猫装饰
+   - 装饰素材裁剪自参考图：public/ui/decors/*.png
+   - 在 index.css / quilt.css / cozy-buttons.css 之后加载，
+     用 body 前缀提高优先级，覆盖旧皮肤并保持全局统一
+   ============================================================ */
+
+:root {
+  --cozy-cream-bg: #f6ead7;
+  --cozy-paper-bg: #fcf4e3;
+  --cozy-paper-deep: #f4e3c6;
+  --cozy-line: rgba(150, 105, 62, 0.35);
+  --cozy-outline: #5a3a20;
+  --cozy-wood: #8a5a34;
+  --cozy-ink: #54402c;
+  --cozy-ink-soft: #7c6449;
+  --cozy-leaf: #6f7f55;
+  --cozy-leaf-deep: #576646;
+  --cozy-red: #c2603a;
+}
+
+/* ---------- 基础底色 ---------- */
+body {
+  background-color: #f4e7d2;
+  color: #5b4630;
+}
+
+/* ---------- 应用外壳 ---------- */
+body .app-shell {
+  background-color: #f4e7d2;
+  background-image:
+    radial-gradient(rgba(150, 108, 66, 0.075) 1.2px, transparent 1.4px),
+    radial-gradient(rgba(150, 108, 66, 0.05) 1px, transparent 1.2px),
+    radial-gradient(1100px 620px at 50% -10%, rgba(255, 249, 236, 0.72), transparent 62%);
+  background-size: 24px 24px, 36px 36px, 100% 100%;
+  background-position: 0 0, 12px 12px, 0 0;
+}
+
+/* ---------- 游戏页壳 qp / du / st：统一为橄榄叶绿 + 暖纸色 ---------- */
+body .qp-shell,
+body .du-shell,
+body .st-room {
+  --qp-ink: #54402c;
+  --qp-muted: #7c6449;
+  --qp-green: #6f7f55;
+  --qp-green-deep: #576646;
+  --qp-cream: #fcf4e3;
+  --qp-paper: #fcf3e0;
+  --qp-line: #dcbf96;
+  --qp-yellow: #f2c877;
+}
+
+body .qp-shell {
+  background:
+    radial-gradient(rgba(146, 104, 62, 0.07) 1.2px, transparent 1.4px) 0 0 / 22px 22px,
+    radial-gradient(1200px 600px at 50% 0%, rgba(255, 250, 240, 0.85), transparent 62%),
+    linear-gradient(180deg, #f8eedb 0%, #f1e0c4 100%);
+}
+
+body .qp-shell::before {
+  background-image: radial-gradient(rgba(146, 104, 62, 0.05) 1px, transparent 1.2px);
+  background-size: 34px 34px;
+  background-position: 17px 17px;
+}
+
+/* 木框纸页（padding/head 高度经过折算，保证 1600×900 下正好一屏不出现多余滚动） */
+body .qp-paper {
+  padding-bottom: 20px;
+  border: 5px solid var(--cozy-wood);
+  border-radius: 34px 40px 36px 42px / 40px 34px 42px 36px;
+  background:
+    radial-gradient(rgba(160, 118, 74, 0.045) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #fdf7e8 0%, #f8ecd5 100%);
+  box-shadow:
+    0 0 0 2.5px var(--cozy-outline),
+    inset 0 0 0 3px #f7e7ca,
+    inset 0 0 0 6px rgba(150, 100, 58, 0.26),
+    0 9px 0 rgba(80, 50, 26, 0.42),
+    0 24px 44px rgba(68, 44, 22, 0.26);
+}
+
+body .qp-paper::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 2px dashed rgba(165, 118, 72, 0.32);
+  border-radius: 24px;
+  pointer-events: none;
+}
+
+body .qp-paper > * {
+  position: relative;
+  z-index: 1;
+}
+
+body .qp-head {
+  min-height: 76px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed rgba(162, 116, 70, 0.32);
+}
+
+body .qp-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+body .qp-subtitle {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+body .qp-head-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  filter: drop-shadow(0 2px 0 rgba(120, 80, 40, 0.14));
+}
+
+/* 关闭按钮 → 红陶圆扣（同参考图对话框右上角 ×） */
+body .qp-close {
+  border: 2.5px solid var(--cozy-outline);
+  background: radial-gradient(circle at 35% 28%, #e59a6e, #bb673c 68%, #96492a);
+  color: #fdf1df;
+  box-shadow:
+    0 3px 0 #6b3b1f,
+    inset 0 2px 0 rgba(255, 224, 190, 0.42),
+    0 6px 12px rgba(80, 40, 15, 0.24);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+body .qp-close:hover {
+  background: radial-gradient(circle at 35% 28%, #eda678, #c57245 68%, #9e4f2d);
+  transform: translateY(-1px);
+}
+
+body .qp-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #6b3b1f, inset 0 2px 0 rgba(255, 224, 190, 0.42);
+}
+
+/* 纸片 / 木牌按钮统一用圆润手写字体 */
+body .qp-btn,
+body .qp-tab,
+body .btn,
+body .chip-btn,
+body .dl-mini-btn,
+body .icon-btn {
+  font-family: var(--font-serif);
+  letter-spacing: 0.02em;
+}
+
+/* 输入控件 */
+body .qp-input,
+body .qp-select,
+body .qp-textarea {
+  border: 2px solid #d3b184;
+  border-radius: 15px 18px 14px 17px / 17px 14px 18px 15px;
+  background: #fff9ea;
+  box-shadow: inset 0 2px 0 rgba(150, 108, 66, 0.12);
+}
+
+body .qp-input:focus,
+body .qp-select:focus,
+body .qp-textarea:focus {
+  border-color: #96743f;
+  box-shadow:
+    0 0 0 3px rgba(214, 170, 96, 0.3),
+    inset 0 2px 0 rgba(150, 108, 66, 0.12);
+}
+
+/* 空状态：小猫横幅（参考图上方的橘猫木牌） */
+body .qp-empty::before {
+  content: "";
+  width: min(300px, 82%);
+  aspect-ratio: 582 / 286;
+  background: url("/ui/decors/cat-banner.png") center / contain no-repeat;
+  mix-blend-mode: multiply;
+  margin-bottom: 2px;
+  pointer-events: none;
+}
+
+/* 状态卡：叶芽 */
+body .qp-state-card {
+  position: relative;
+  background:
+    radial-gradient(rgba(160, 118, 74, 0.04) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #fef8ea 0%, #f8ecd6 100%);
+  border: 2.5px dashed #c9a576;
+  border-radius: 24px 30px 26px 32px / 30px 24px 32px 26px;
+  box-shadow:
+    0 4px 0 rgba(190, 150, 100, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+body .qp-state-card::before {
+  content: "";
+  width: 84px;
+  aspect-ratio: 160 / 135;
+  background: url("/ui/decors/sprout.png") center / contain no-repeat;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* ---------- 旧版 Tailwind 页面组件（好友 / 我的 / 设置 / 详情页） ---------- */
+
+/* 纸牌 Card */
+body .card {
+  background:
+    radial-gradient(rgba(160, 118, 74, 0.04) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #fef9ed 0%, #f9eed9 100%);
+  border: 2.5px solid #b98d5d;
+  border-radius: 22px 26px 20px 24px / 24px 20px 26px 22px;
+  box-shadow:
+    0 4px 0 rgba(180, 140, 92, 0.62),
+    0 10px 20px rgba(90, 60, 30, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+body .soft-divider {
+  height: 0;
+  background: none;
+  border-top: 2px dashed rgba(160, 116, 70, 0.28);
+}
+
+body .input {
+  border: 2px solid #d1b184;
+  border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px;
+  background: #fff9ea;
+  color: #5b4630;
+  box-shadow: inset 0 2px 0 rgba(150, 108, 66, 0.1);
+}
+
+body .input::placeholder {
+  color: #b09a7a;
+}
+
+body .input:focus {
+  border-color: #96743f;
+  box-shadow:
+    0 0 0 3px rgba(214, 170, 96, 0.3),
+    inset 0 2px 0 rgba(150, 108, 66, 0.1);
+}
+
+body .field-label {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: #6b4f31;
+}
+
+body .field-hint {
+  color: #97805f;
+}
+
+body .chip {
+  background: #f4e2c4;
+  color: #6b4c2c;
+  border: 1.5px solid rgba(150, 105, 62, 0.28);
+  font-weight: 600;
+}
+
+body .chip-sage {
+  background: #e4e8cc;
+  color: #4f5c36;
+  border-color: rgba(111, 127, 85, 0.35);
+}
+
+body .chip-terracotta {
+  background: #f7ddc7;
+  color: #94582f;
+  border-color: rgba(150, 105, 62, 0.28);
+}
+
+body .chip-forest {
+  background: #6f7f55;
+  color: #fdf6e6;
+  border-color: #4f5c36;
+}
+
+body .chip-danger {
+  background: #f8ddd2;
+  color: #a1482c;
+  border-color: rgba(191, 95, 58, 0.35);
+}
+
+body .chip-outline {
+  background: transparent;
+  border-color: rgba(150, 105, 62, 0.35);
+}
+
+/* 开关：设置页开关统一成叶子绿胶囊 */
+body .cozy-switch {
+  border: 2px solid #8a6336;
+  background: #d9c29c;
+  box-shadow:
+    inset 0 2px 3px rgba(90, 60, 30, 0.25),
+    0 2px 0 rgba(140, 100, 55, 0.35);
+}
+
+body .cozy-switch[aria-checked="true"] {
+  background: linear-gradient(180deg, #8b9b6a, #6f7f55);
+  border-color: #4f5c36;
+}
+
+body .petp-switch {
+  background: #d9c29c;
+  border: 2px solid #8a6336;
+}
+
+body .petp-switch.is-on {
+  background: linear-gradient(180deg, #8b9b6a, #6f7f55);
+  border-color: #4f5c36;
+}
+
+/* 弹窗（Modal 通过 portal 挂到 body） */
+body [role="dialog"] {
+  border: 4px solid var(--cozy-wood);
+  border-radius: 28px 34px 30px 36px / 34px 28px 36px 30px;
+  background: linear-gradient(180deg, #fef8ea 0%, #f9eed9 100%);
+  box-shadow:
+    0 0 0 2.5px var(--cozy-outline),
+    inset 0 0 0 3px #f7e7ca,
+    0 10px 0 rgba(80, 50, 26, 0.4),
+    0 30px 60px rgba(40, 25, 10, 0.4);
+}
+
+/* Toast：参考图里的纸胶囊提示 */
+body .cozy-toast {
+  border: 2.5px solid var(--cozy-wood);
+  border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px;
+  background: linear-gradient(180deg, #fef7e7 0%, #f7e8cd 100%);
+  color: #5b4327;
+  box-shadow:
+    0 4px 0 rgba(107, 67, 37, 0.85),
+    0 12px 26px rgba(60, 35, 15, 0.3);
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+body .cozy-toast > svg:first-child {
+  color: #6f7f55;
+}
+
+body .cozy-toast[data-kind="error"] {
+  border-color: #8f4a2c;
+  background: linear-gradient(180deg, #fdeee2 0%, #f6d9c7 100%);
+  color: #6d3520;
+}
+
+body .cozy-toast[data-kind="error"] > svg:first-child {
+  color: #b3502c;
+}
+
+body .cozy-toast[data-kind="info"] > svg:first-child {
+  color: #b8894a;
+}
+
+/* ---------- 一起自习：房间卡片 / 进入房间按钮 / 加入按钮 统一成纸牌 ---------- */
+body .st-room-card {
+  background:
+    radial-gradient(120% 140% at 15% 0%, rgba(255, 255, 255, 0.5), transparent 55%),
+    linear-gradient(180deg, #fdf6e7 0%, #f5e6cb 100%);
+  border: 2.5px solid #b98d5d;
+  border-radius: 26px 30px 22px 28px / 28px 22px 30px 26px;
+  box-shadow:
+    0 4px 0 rgba(180, 140, 92, 0.6),
+    0 8px 18px rgba(90, 60, 30, 0.12);
+}
+
+body .st-room-card:hover {
+  box-shadow:
+    0 6px 0 rgba(180, 140, 92, 0.6),
+    0 12px 24px rgba(90, 60, 30, 0.2);
+}
+
+body .st-room-status,
+body .st-room-tag {
+  background: #f7e4c6;
+  color: #6f4f2d;
+  border: 1.5px solid rgba(150, 105, 62, 0.28);
+  font-family: var(--font-serif);
+}
+
+body .st-room-enter {
+  font-family: var(--font-serif);
+  background: linear-gradient(180deg, #fdf6e6 0%, #f4e3c2 100%);
+  border: 2px solid #b28e5e;
+  color: #5a3e23;
+  box-shadow:
+    0 3px 0 #c4a77a,
+    0 5px 10px rgba(58, 38, 20, 0.16);
+}
+
+body .st-room-card.is-featured .st-room-enter,
+body .st-room-card:hover .st-room-enter {
+  background:
+    repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.055) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, #a06b3d 0%, #85552e 48%, #6c4121 100%);
+  border-color: #4b3018;
+  color: #fdf1d7;
+  box-shadow:
+    0 3px 0 #3b250f,
+    0 6px 12px rgba(36, 20, 8, 0.32);
+}
+
+body .st-room-code button {
+  background: linear-gradient(180deg, #fdf6e6 0%, #f4e3c2 100%);
+  border: 2px solid #b28e5e;
+  color: #5a3e23;
+  box-shadow: 0 2px 0 #c4a77a;
+  font-family: var(--font-serif);
+}
+
+body .st-room-code button:hover {
+  background: linear-gradient(180deg, #fffbf0 0%, #f7e8ca 100%);
+}
+
+/* ---------- 一起自习：左侧配置栏 / 伙伴卡 / 好友条的暖纸色 ---------- */
+body .st-config {
+  border: 2.5px solid #b98d5d;
+  border-radius: 30px 34px 26px 30px / 32px 28px 32px 28px;
+  background:
+    radial-gradient(rgba(160, 118, 74, 0.04) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #fdf6e7 0%, #f6e8cf 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 250, 238, 0.55),
+    0 4px 0 rgba(180, 140, 92, 0.45);
+}
+
+body .st-config h3 {
+  font-family: var(--font-serif);
+  color: #5a3e23;
+}
+
+body .st-companion {
+  border: 2px solid #e2cfae;
+  border-radius: 20px 24px 18px 22px / 22px 18px 24px 20px;
+  background: #f8f0df;
+}
+
+body .st-companion:hover {
+  border-color: #c9ac7f;
+  box-shadow: 0 3px 0 rgba(170, 130, 84, 0.3);
+}
+
+body .st-companion.is-active {
+  border: 2px solid #6f7f55;
+  background: #eef0d9;
+  box-shadow:
+    0 0 0 2px rgba(255, 250, 235, 0.7),
+    0 3px 0 rgba(110, 128, 86, 0.4);
+}
+
+body .st-companion strong {
+  font-family: var(--font-serif);
+  color: #523a22;
+}
+
+body .st-companion-check {
+  background: #6f7f55;
+  color: #fdf6e6;
+}
+
+body .st-friend-row {
+  border: 1.5px dashed rgba(111, 127, 85, 0.45);
+  background: #f0ecd3;
+  color: #56643c;
+  font-family: var(--font-serif);
+}
+
+body .st-config-divider {
+  height: 0;
+  background: transparent;
+  border-top: 2px dashed rgba(162, 116, 70, 0.3);
+}
+
+body .st-setting-row {
+  color: #5a3e23;
+}
+
+body .st-setting-select {
+  border: 1.5px solid #d9c4a2;
+  border-radius: 14px;
+  background: #f5ebd5;
+  color: #5a3e23;
+  font-family: var(--font-serif);
+}
+
+body .st-setting-select:focus-visible {
+  outline: 2px solid #a9b693;
+  outline-offset: 1px;
+}
+
+/* ---------- 长期项目：右侧新建表单换成同款纸面板 ---------- */
+body .pj-form {
+  border: 2.5px solid #b98d5d;
+  border-radius: 30px 34px 26px 30px / 32px 28px 32px 28px;
+  background:
+    radial-gradient(rgba(160, 118, 74, 0.04) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #fdf6e7 0%, #f6e8cf 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 250, 238, 0.55),
+    0 4px 0 rgba(180, 140, 92, 0.45);
+}
+
+body .pj-form h2,
+body .pj-field label,
+body .pj-field-label {
+  font-family: var(--font-serif);
+  color: #5a3e23;
+}
+
+body .pj-set-btn {
+  border: 1.5px solid #d9c4a2;
+  background: #f5ebd5;
+  color: #5a3e23;
+  font-family: var(--font-serif);
+}
+
+body .pj-set-btn.is-active {
+  border-color: #4c5936;
+  background: #6f7f55;
+  color: #fdf6e6;
+}
+
+/* ---------- 生活瞬间：软木板压暗成暖棕，空状态改成一张纸条 ---------- */
+body .mo-board {
+  border-color: #b57e4b;
+  border-radius: 26px 30px 22px 28px / 28px 22px 30px 26px;
+  box-shadow:
+    inset 0 0 90px rgba(78, 40, 12, 0.42),
+    inset 0 0 0 3px #8a5a34,
+    inset 0 0 0 5px rgba(255, 230, 190, 0.22),
+    0 6px 0 rgba(90, 58, 32, 0.35),
+    0 14px 24px rgba(60, 35, 15, 0.2);
+}
+
+body .mo-empty > div:first-child {
+  margin-top: -10px;
+  padding: 16px 26px;
+  border: 2.5px solid #b98d5d;
+  border-radius: 20px 24px 18px 22px / 22px 18px 24px 20px;
+  background: linear-gradient(180deg, #fef8ea 0%, #f7e9cf 100%);
+  box-shadow:
+    0 4px 0 rgba(120, 80, 40, 0.35),
+    0 10px 18px rgba(60, 35, 15, 0.25);
+  font-family: var(--font-serif);
+  color: #5a3e23;
+  font-size: 19px;
+  transform: rotate(-1.5deg);
+}
+
+/* ---------- 长期项目：创建项目大按钮换成木牌 ---------- */
+body .pj-form-submit {
+  border: 2px solid #4b3018;
+  border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px;
+  background:
+    repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.055) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, #a06b3d 0%, #85552e 48%, #6c4121 100%);
+  color: #fdf1d7;
+  font-family: var(--font-serif);
+  text-shadow: 0 1px 0 rgba(48, 26, 10, 0.55);
+  box-shadow:
+    0 3px 0 #3b250f,
+    0 7px 14px rgba(36, 20, 8, 0.35),
+    inset 0 1px 0 rgba(255, 224, 178, 0.28);
+}
+
+/* ---------- 打扮伙伴：衣橱面板加木框、选中态换叶绿 ---------- */
+body .du-closet {
+  border: 4px solid var(--cozy-wood);
+  border-radius: 30px 36px 32px 38px / 36px 30px 38px 32px;
+  background:
+    radial-gradient(rgba(160, 118, 74, 0.045) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #fef8ea 0%, #f8ecd6 100%);
+  box-shadow:
+    0 0 0 2.5px var(--cozy-outline),
+    inset 0 0 0 3px #f7e7ca,
+    0 10px 24px rgba(60, 35, 15, 0.3);
+}
+
+body .du-tab.is-active {
+  background: linear-gradient(180deg, #8b9b6a 0%, #6f7f55 100%);
+  border-color: #4c5936;
+  color: #fdf6e6;
+}
+
+body .du-tab.is-active::after {
+  border-color: rgba(255, 250, 235, 0.55);
+}
+
+body .du-progress-bar > span {
+  background: #7d8d5f;
+}
+
+body .du-current {
+  background: #ebe7cd;
+}
+
+body .du-current b {
+  color: #56643c;
+}
+
+/* ---------- 首页右上问候卡：角落贴一朵小花（乘底混合融入纸面） ---------- */
+body .hh-profile::after {
+  content: "";
+  position: absolute;
+  right: -16px;
+  bottom: -22px;
+  width: 50px;
+  height: 62px;
+  background: url("/ui/decors/flower.png") center / contain no-repeat;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 55%, #000 38%, transparent 74%);
+  mask-image: radial-gradient(ellipse at 50% 55%, #000 38%, transparent 74%);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+/* 轻量的标题字重色温统一 */
+body .qp-paper h2,
+body .qp-paper h3 {
+  color: #5a4228;
+}
+
+/* 滚动条也换成暖木色 */
+body .qp-scroll,
+body .scroll-area {
+  scrollbar-color: #cfae7e transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .qp-close,
+  body .cozy-switch {
+    transition: none;
+  }
+}
