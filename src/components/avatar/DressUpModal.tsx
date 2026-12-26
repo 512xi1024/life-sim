@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Lock } from "lucide-react";
 import {
   FACES,
-  HAIR_COLORS,
   HAIR_STYLES,
   OUTFITS,
   renderAvatar,
@@ -18,7 +17,6 @@ import { cx } from "../../utils/cx";
 
 const TABS: { kind: EquipKind; label: string }[] = [
   { kind: "hairStyle", label: "发型" },
-  { kind: "hairColor", label: "发色" },
   { kind: "face", label: "面部" },
   { kind: "outfit", label: "衣服" },
 ];
@@ -29,11 +27,10 @@ interface Option {
   locked: boolean;
   rarity?: string;
   preview: string;
-  swatch?: string;
 }
 
 /**
- * 换装弹窗：用户的虚拟伙伴形象（发型 / 发色 / 面部 / 衣服）。
+ * 换装弹窗：用户的虚拟伙伴形象（发型 / 面部 / 衣服）。
  * 基础部件始终可用；其余部件靠完成任务掉落解锁（见 wardrobeService）。
  */
 export function DressUpModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -62,7 +59,7 @@ export function DressUpModal({ open, onClose }: { open: boolean; onClose: () => 
 
   const options: Option[] = useMemo(() => {
     const isLocked = (kind: EquipKind, partId: string) =>
-      kind !== "hairColor" && !isPartUnlocked(kind, partId, ownedIds);
+      !isPartUnlocked(kind, partId, ownedIds);
     const dropOf = (partId: string) => WARDROBE_DROPS.find((d) => d.partId === partId);
 
     if (tab === "hairStyle") {
@@ -72,15 +69,6 @@ export function DressUpModal({ open, onClose }: { open: boolean; onClose: () => 
         locked: isLocked("hairStyle", p.id),
         rarity: dropOf(p.id)?.rarity,
         preview: renderPartPreview("hairStyle", p.id, config),
-      }));
-    }
-    if (tab === "hairColor") {
-      return HAIR_COLORS.map((c) => ({
-        id: c.id,
-        name: c.name,
-        locked: false,
-        preview: "",
-        swatch: c.hex,
       }));
     }
     if (tab === "face") {
@@ -166,11 +154,7 @@ export function DressUpModal({ open, onClose }: { open: boolean; onClose: () => 
                   aria-pressed={worn}
                   onClick={() => void handlePick(opt)}
                 >
-                  {tab === "hairColor" ? (
-                    <span className="dressup-swatch" style={{ background: opt.swatch }} aria-hidden />
-                  ) : (
-                    <img src={opt.preview} alt={opt.name} draggable={false} />
-                  )}
+                  <img src={opt.preview} alt={opt.name} draggable={false} />
                   <span className="dressup-option-name">{opt.name}</span>
                   {opt.locked ? (
                     <span className="dressup-lock">
@@ -185,7 +169,7 @@ export function DressUpModal({ open, onClose }: { open: boolean; onClose: () => 
             })}
           </div>
 
-          <p className="dressup-hint">发色全部自由选用；其余部件完成任务后有机会掉落（约 35%）</p>
+          <p className="dressup-hint">完成任务后有机会掉落稀有部件（约 35%）</p>
         </div>
       </div>
     </Modal>

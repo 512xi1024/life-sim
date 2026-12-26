@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, Lock, Palette, Scissors, Shirt, Smile, X } from "lucide-react";
+import { Check, Lock, Scissors, Shirt, Smile, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
   FACES,
-  HAIR_COLORS,
   HAIR_STYLES,
   OUTFITS,
   renderAvatar,
@@ -23,7 +22,6 @@ import { cx } from "../utils/cx";
 
 const TABS: { kind: EquipKind; label: string; icon: typeof Scissors }[] = [
   { kind: "hairStyle", label: "发型", icon: Scissors },
-  { kind: "hairColor", label: "发色", icon: Palette },
   { kind: "face", label: "面部", icon: Smile },
   { kind: "outfit", label: "衣服", icon: Shirt },
 ];
@@ -35,7 +33,7 @@ interface Option {
   preview: string;
 }
 
-/** 换装间（Figma「打扮伙伴」）：左侧大立绘，右侧衣橱四分类。 */
+/** 换装间（Figma「打扮伙伴」）：左侧大立绘，右侧衣橱三分类。 */
 export function DressUpPage() {
   const navigate = useNavigate();
   const config = useAvatarStore((s) => s.config);
@@ -66,21 +64,13 @@ export function DressUpPage() {
 
   const options = useMemo<Option[]>(() => {
     const isLocked = (kind: EquipKind, partId: string) =>
-      kind !== "hairColor" && !isPartUnlocked(kind, partId, ownedIds);
+      !isPartUnlocked(kind, partId, ownedIds);
     if (tab === "hairStyle") {
       return HAIR_STYLES.map((p) => ({
         id: p.id,
         name: p.name,
         locked: isLocked("hairStyle", p.id),
         preview: renderPartPreview("hairStyle", p.id, config),
-      }));
-    }
-    if (tab === "hairColor") {
-      return HAIR_COLORS.map((c) => ({
-        id: c.id,
-        name: c.name,
-        locked: false,
-        preview: renderPartPreview("hairColor", c.id, config),
       }));
     }
     if (tab === "face") {
@@ -101,10 +91,9 @@ export function DressUpPage() {
 
   const currentNames = useMemo(() => {
     const hairStyle = HAIR_STYLES.find((p) => p.id === config.hairStyle)?.name ?? config.hairStyle;
-    const hairColor = HAIR_COLORS.find((c) => c.id === config.hairColor)?.name ?? config.hairColor;
     const face = FACES.find((p) => p.id === config.face)?.name ?? config.face;
     const outfit = OUTFITS.find((p) => p.id === config.outfit)?.name ?? config.outfit;
-    return { hairStyle, hairColor, face, outfit };
+    return { hairStyle, face, outfit };
   }, [config]);
 
   const handlePick = async (option: Option) => {
@@ -221,7 +210,7 @@ export function DressUpPage() {
           <div className="du-current" aria-live="polite">
             <b>当前装备</b>
             <span>
-              {currentNames.hairStyle} · {currentNames.hairColor} · {currentNames.face} ·{" "}
+              {currentNames.hairStyle} · {currentNames.face} ·{" "}
               {currentNames.outfit}
             </span>
           </div>

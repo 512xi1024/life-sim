@@ -29,7 +29,7 @@ export interface WardrobeDrop {
 /** 任务完成后的掉落概率 */
 export const WARDROBE_DROP_CHANCE = 0.35;
 
-/** 基础部件：不需要掉落，始终可用（hairColor 不在掉落体系里，全部颜色可选） */
+/** 基础部件：不需要掉落，始终可用（hairColor 不在掉落体系里；换装界面已移除发色选项，字段仅作旧 SVG 兼容） */
 export const BASE_UNLOCKS: Record<AvatarPartKind, string[]> = {
   hairStyle: ["hair_short", "hair_bob"],
   face: ["art_face_1", "art_face_2", "art_face_3", "art_face_4", "art_face_5"],

@@ -8,7 +8,7 @@ export const SETTING_KEYS = {
   soundEnabled: "soundEnabled",
   /** 首页白噪音（鸟鸣 / 虫鸣 / 风过林梢）是否开启（boolean，默认 false） */
   ambientEnabled: "ambientEnabled",
-  /** AvatarConfig（换装形象：发型/发色/面部/衣服），存 settings 表避免 DB 迁移 */
+  /** AvatarConfig（换装形象：发型/面部/衣服；hairColor 仅作旧 SVG 兼容字段），存 settings 表避免 DB 迁移 */
   avatar: "avatar",
   /** 已掉落的衣橱部件 id 数组（string[]），基础部件不在此列、始终可用 */
   wardrobeOwned: "wardrobeOwned",
