@@ -36,7 +36,7 @@ describe("wardrobeService：完成任务掉落换装部件", () => {
 
   it("isPartUnlocked：基础部件恒可用；掉落部件需拥有；未知部件默认解锁", () => {
     expect(isPartUnlocked("hairStyle", "hair_short", [])).toBe(true);
-    expect(isPartUnlocked("face", "face_gentle", [])).toBe(true);
+    expect(isPartUnlocked("face", "art_face_1", [])).toBe(true);
     expect(isPartUnlocked("outfit", "outfit_tee", [])).toBe(true);
     expect(isPartUnlocked("hairStyle", "hair_tails", [])).toBe(false);
     expect(isPartUnlocked("hairStyle", "hair_tails", ["w_hair_tails"])).toBe(true);

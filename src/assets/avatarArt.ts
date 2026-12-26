@@ -40,6 +40,11 @@ export interface AvatarColorDef {
 }
 
 export const HAIR_STYLES: AvatarPartDef[] = [
+  { id: "art_hair_1", name: "花饰麻花辫" },
+  { id: "art_hair_2", name: "栗棕卷发" },
+  { id: "art_hair_3", name: "粉樱波波" },
+  { id: "art_hair_4", name: "森系双马尾" },
+  { id: "art_hair_5", name: "星紫侧马尾" },
   { id: "hair_short", name: "短发" },
   { id: "hair_bob", name: "波波头" },
   { id: "hair_tails", name: "双马尾" },
@@ -73,12 +78,33 @@ const HAIR_SHADES: Record<string, string> = {
 const HAIR_SHADE_FALLBACK = "#54382A";
 
 export const FACES: AvatarPartDef[] = [
-  { id: "face_gentle", name: "温和" },
-  { id: "face_smile", name: "微笑" },
+  { id: "art_face_1", name: "异色瞳" },
+  { id: "art_face_2", name: "绿眸" },
+  { id: "art_face_3", name: "粉眸" },
+  { id: "art_face_4", name: "困困眼" },
+  { id: "art_face_5", name: "甜笑" },
   { id: "face_round", name: "圆圆眼" },
   { id: "face_sleepy", name: "困困" },
   { id: "face_star", name: "星星眼" },
 ];
+
+/** 美术版完整脸部立绘（与美术版发型组合时使用 looks 合照）。 */
+export const FACE_ART: Record<string, { full: string; thumb: string }> = {
+  art_face_1: { full: "/ui/wardrobe/faces/art_face_1.webp", thumb: "/ui/wardrobe/faces/art_face_1_thumb.webp" },
+  art_face_2: { full: "/ui/wardrobe/faces/art_face_2.webp", thumb: "/ui/wardrobe/faces/art_face_2_thumb.webp" },
+  art_face_3: { full: "/ui/wardrobe/faces/art_face_3.webp", thumb: "/ui/wardrobe/faces/art_face_3_thumb.webp" },
+  art_face_4: { full: "/ui/wardrobe/faces/art_face_4.webp", thumb: "/ui/wardrobe/faces/art_face_4_thumb.webp" },
+  art_face_5: { full: "/ui/wardrobe/faces/art_face_5.webp", thumb: "/ui/wardrobe/faces/art_face_5_thumb.webp" },
+};
+
+/** 美术版发型缩略图（与美术版脸部组合时使用 looks 合照）。 */
+export const HAIR_ART: Record<string, { thumb: string }> = {
+  art_hair_1: { thumb: "/ui/wardrobe/hair/art_hair_1_thumb.webp" },
+  art_hair_2: { thumb: "/ui/wardrobe/hair/art_hair_2_thumb.webp" },
+  art_hair_3: { thumb: "/ui/wardrobe/hair/art_hair_3_thumb.webp" },
+  art_hair_4: { thumb: "/ui/wardrobe/hair/art_hair_4_thumb.webp" },
+  art_hair_5: { thumb: "/ui/wardrobe/hair/art_hair_5_thumb.webp" },
+};
 
 export const OUTFITS: AvatarPartDef[] = [
   { id: "outfit_tee", name: "白T恤" },
@@ -90,9 +116,9 @@ export const OUTFITS: AvatarPartDef[] = [
 ];
 
 export const DEFAULT_AVATAR: AvatarConfig = {
-  hairStyle: "hair_short",
+  hairStyle: "art_hair_1",
   hairColor: "color_chestnut",
-  face: "face_gentle",
+  face: "art_face_1",
   outfit: "outfit_tee",
 };
 
@@ -135,7 +161,7 @@ function resolveAvatar(raw: AvatarConfig): ResolvedAvatar {
 }
 
 /** 预览上下文：base 中每个字段独立解析，非法字段回退默认。 */
-function resolveConfig(base?: Partial<AvatarConfig>): AvatarConfig {
+export function resolveConfig(base?: Partial<AvatarConfig>): AvatarConfig {
   const b: Partial<AvatarConfig> = base && typeof base === "object" ? base : {};
   return {
     hairStyle: pickId(HAIR_STYLES, b.hairStyle, DEFAULT_AVATAR.hairStyle),
@@ -412,6 +438,14 @@ function hairColorSwatch(colorId: string): string {
  * @param size 输出 width/height 属性（默认 240；非法值回退 240）。
  */
 export function renderAvatar(config: AvatarConfig, size?: number): string {
+  // 美术版脸 + 美术版发型：直接使用预生成的合照立绘
+  if (config && typeof config === "object") {
+    const face = FACE_ART[config.face];
+    const hair = HAIR_ART[config.hairStyle];
+    if (face && hair) {
+      return `/ui/wardrobe/looks/${config.face}_${config.hairStyle}.webp`;
+    }
+  }
   const s =
     typeof size === "number" && Number.isFinite(size) && size > 0
       ? Math.round(size)
@@ -432,6 +466,8 @@ export function renderPartPreview(
   id: string,
   base?: Partial<AvatarConfig>,
 ): string {
+  if (kind === "hairStyle" && HAIR_ART[id]) return HAIR_ART[id].thumb;
+  if (kind === "face" && FACE_ART[id]) return FACE_ART[id].thumb;
   const ctx = resolveConfig(base);
   if (kind === "hairColor") {
     const swatch = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="120" height="120">${hairColorSwatch(pickColorId(id))}</svg>`;

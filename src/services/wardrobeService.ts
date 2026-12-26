@@ -32,7 +32,7 @@ export const WARDROBE_DROP_CHANCE = 0.35;
 /** 基础部件：不需要掉落，始终可用（hairColor 不在掉落体系里，全部颜色可选） */
 export const BASE_UNLOCKS: Record<AvatarPartKind, string[]> = {
   hairStyle: ["hair_short", "hair_bob"],
-  face: ["face_gentle", "face_smile"],
+  face: ["art_face_1", "art_face_2", "art_face_3", "art_face_4", "art_face_5"],
   outfit: ["outfit_tee", "outfit_sweater"],
 };
 
