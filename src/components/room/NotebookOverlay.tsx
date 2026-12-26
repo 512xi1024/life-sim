@@ -33,7 +33,7 @@ export function NotebookOverlay({ open, onClose }: { open: boolean; onClose: () 
     try {
       setNotes(await noteService.listNotes());
     } catch {
-      toast.error("翻开笔记本失败了");
+      toast.error("翻开手账失败了");
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,7 @@ export function NotebookOverlay({ open, onClose }: { open: boolean; onClose: () 
         setNotes((prev) => [created, ...prev]);
         setSelectedId(created.id);
       }
-      toast.success("已收进笔记本");
+      toast.success("已收进手账");
     } catch {
       toast.error("保存失败了，再试一次");
     } finally {
@@ -96,7 +96,7 @@ export function NotebookOverlay({ open, onClose }: { open: boolean; onClose: () 
     <Modal
       open={open}
       onClose={onClose}
-      title="笔记本"
+      title="随笔手账"
       subtitle="想到什么，就写一页"
       size="xl"
       className="notebook-modal"

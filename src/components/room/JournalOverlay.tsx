@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Modal } from "../common/Modal";
 import { journalService, type JournalDay, type JournalEntryKind } from "../../services/journalService";
-import { getArtwork } from "../../assets/artwork";
+import { WITCH_SPRITE } from "../../assets/witchSprite";
 
 const GLYPHS: Record<JournalEntryKind, string> = {
   task: "✓",
@@ -12,8 +12,7 @@ const GLYPHS: Record<JournalEntryKind, string> = {
 };
 
 /**
- * 团子的日志：点击房间里的角色，翻开小家伙的日记本——
- * 它把每天做的事（任务、瞬间、收藏、项目）都记在上面。
+ * 魔女日记：小魔女把你每天做的事（任务、瞬间、收藏、项目）都记在上面。
  */
 export function JournalOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [days, setDays] = useState<JournalDay[] | null>(null);
@@ -36,13 +35,13 @@ export function JournalOverlay({ open, onClose }: { open: boolean; onClose: () =
   }, [open]);
 
   return (
-    <Modal open={open} onClose={onClose} title="团子的日志" subtitle="小家伙这几天都在忙什么" size="md">
+    <Modal open={open} onClose={onClose} title="魔女日记" subtitle="小魔女替你记下的日子" size="md">
       <div className="journal-character">
-        <img src={getArtwork("furniture.character")} alt="团子" className="journal-avatar" />
-        <div className="journal-speech">嗨，我是团子！这是我的小本本——每天做了什么都记在上面，快帮我看看吧。</div>
+        <img src={WITCH_SPRITE} alt="小魔女" className="journal-avatar" />
+        <div className="journal-speech">我是守着你的小魔女～每天发生的事，我都帮你记在这里啦。</div>
       </div>
       {days === null ? (
-        <p className="py-8 text-center text-[13px] text-ink-soft">团子正在翻本本…</p>
+        <p className="py-8 text-center text-[13px] text-ink-soft">小魔女正在翻日记…</p>
       ) : (
         <div className="journal-pages">
           {days.map((day) => (

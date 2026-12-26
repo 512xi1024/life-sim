@@ -5,7 +5,7 @@
  * 1. `HOME_SLOT_SPOTS` —— 收藏品展示位。`id` 必须与数据库 `roomItems.slotId` 一致
  *    （wall_1 / shelf_1 / …），不能随意改名，否则已有摆放会失效。类型
  *    （wall/shelf/desk/window/floor）决定哪些收藏品能摆进来。
- * 2. `HOME_INTERACTION_SPOTS` —— 场景交互物（笔记本 / 照片墙 / 团子的日志），
+ * 2. `HOME_INTERACTION_SPOTS` —— 场景交互物（随笔手账 / 照片墙 / 魔女日记），
  *    点击会翻开对应的浮层。`id` 用于映射图标与浮层。
  *
  * `x` / `y` 是热点中心点相对场景图（16:9）的百分比，`size` 是显示边长占场景宽度的百分比。
@@ -50,9 +50,9 @@ export interface HomeInteractionSpot {
   size: number;
 }
 
-/** 场景里可点击的交互物：笔记本在桌上、照片墙在石墙、团子的日志在书堆上。 */
+/** 场景里可点击的交互物：随笔手账在桌上、照片墙在石墙、魔女日记在书堆上。 */
 export const HOME_INTERACTION_SPOTS: HomeInteractionSpot[] = [
-  { id: "notebook", label: "笔记本", hint: "写下一页心事", x: 26, y: 64, size: 5.5 },
+  { id: "notebook", label: "随笔手账", hint: "写下一页心事", x: 26, y: 64, size: 5.5 },
   { id: "photoWall", label: "照片墙", hint: "看看挂起来的瞬间", x: 73, y: 26, size: 5.5 },
-  { id: "journal", label: "团子的日志", hint: "小家伙的日记本", x: 12, y: 67, size: 5.5 },
+  { id: "journal", label: "魔女日记", hint: "小家伙的日记本", x: 12, y: 67, size: 5.5 },
 ];

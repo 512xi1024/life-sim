@@ -27,12 +27,12 @@ export function OnboardingStory() {
   const [step, setStep] = useState(0);
   const isLast = step === STORY_PANELS.length - 1;
 
-  /** 收尾：写入「已完成引导」；goStudy=true 时顺带导航去自习室熬第一锅魔药 */
-  const finish = (goStudy: boolean) => {
+  /** 收尾：写入「已完成引导」；goHome=true 时导航回首页（引导完回到小屋，自习室/熬药由首页再进入） */
+  const finish = (goHome: boolean) => {
     void completeOnboarding().catch(() => {});
-    if (goStudy) {
+    if (goHome) {
       sound.play("open");
-      navigate("/study");
+      navigate("/");
     }
   };
 
@@ -91,7 +91,7 @@ export function OnboardingStory() {
         </div>
 
         <button type="button" className="btn btn-primary mt-5 w-full" onClick={advance}>
-          {isLast ? "熬制今天的第一锅魔药 🧪" : "继续"}
+          {isLast ? "进入我的小屋 🏡" : "继续"}
         </button>
 
         {!isLast && (

@@ -70,6 +70,7 @@ const FOCUS_SECONDS = 25 * 60;
 const REST_SECONDS = 5 * 60;
 const AMBIENT_NAMES = ["窗外细雨", "林间鸟鸣", "翻书声"];
 const BREAK_MODES = ["25 分钟 / 5 分钟", "50 分钟 / 10 分钟"];
+const FOCUS_TARGETS = ["读完《小王子》第五章", "整理今天的学习笔记", "完成一轮深度专注"];
 
 function formatTimer(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -486,52 +487,54 @@ export function StudyRoomPage() {
                 <h3>专注设置</h3>
                 <div className="st-setting-row">
                   <span>本轮目标</span>
-                  <button
-                    type="button"
-                    className="st-setting-pill"
-                    title={focusTarget}
-                    onClick={() => {
-                      const next =
-                        focusTarget === "读完《小王子》第五章"
-                          ? "整理今天的学习笔记"
-                          : focusTarget === "整理今天的学习笔记"
-                            ? "完成一轮深度专注"
-                            : "读完《小王子》第五章";
-                      setFocusTarget(next);
+                  <select
+                    className="st-setting-select"
+                    value={focusTarget}
+                    onChange={(e) => {
+                      setFocusTarget(e.target.value);
                       sound.play("click");
                     }}
                   >
-                    {focusTarget} ›
-                  </button>
+                    {FOCUS_TARGETS.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div className="st-setting-row">
                   <span>专注 / 休息</span>
-                  <button
-                    type="button"
-                    className="st-setting-pill"
-                    onClick={() => {
-                      const next = breakMode === BREAK_MODES[0] ? BREAK_MODES[1]! : BREAK_MODES[0]!;
-                      setBreakMode(next);
+                  <select
+                    className="st-setting-select"
+                    value={breakMode}
+                    onChange={(e) => {
+                      setBreakMode(e.target.value);
                       sound.play("click");
                     }}
                   >
-                    {breakMode} ›
-                  </button>
+                    {BREAK_MODES.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div className="st-setting-row">
                   <span>背景音</span>
-                  <button
-                    type="button"
-                    className="st-setting-pill"
-                    onClick={() => {
-                      const next =
-                        AMBIENT_NAMES[(AMBIENT_NAMES.indexOf(ambientName) + 1) % AMBIENT_NAMES.length]!;
-                      setAmbientName(next);
+                  <select
+                    className="st-setting-select"
+                    value={ambientName}
+                    onChange={(e) => {
+                      setAmbientName(e.target.value);
                       sound.play("click");
                     }}
                   >
-                    {ambientName} ›
-                  </button>
+                    {AMBIENT_NAMES.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div className="st-setting-row">
                   <span>到点提醒</span>
@@ -818,39 +821,54 @@ export function StudyRoomPage() {
         </div>
 
         <div className="st-audio-bar">
-          <button
-            type="button"
-            className="st-audio-btn is-cool"
-            onClick={() => {
-              const next =
-                AMBIENT_NAMES[(AMBIENT_NAMES.indexOf(ambientName) + 1) % AMBIENT_NAMES.length]!;
-              setAmbientName(next);
-              sound.play("click");
-            }}
-          >
-            ♫ {ambientName} ›
-          </button>
-          <button
-            type="button"
-            className="st-audio-btn"
-            onClick={() => {
-              setDnd((v) => !v);
-              sound.play("toggle");
-            }}
-          >
-            免打扰 · {dnd ? "开" : "关"}
-          </button>
-          <button
-            type="button"
-            className="st-audio-btn"
-            onClick={() => {
-              const next = breakMode === BREAK_MODES[0] ? BREAK_MODES[1]! : BREAK_MODES[0]!;
-              setBreakMode(next);
-              sound.play("click");
-            }}
-          >
-            计时设置
-          </button>
+          <label className="st-audio-field">
+            <span aria-hidden>♫</span>
+            <select
+              className="st-audio-select"
+              value={ambientName}
+              onChange={(e) => {
+                setAmbientName(e.target.value);
+                sound.play("click");
+              }}
+            >
+              {AMBIENT_NAMES.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="st-audio-field">
+            <span>免打扰</span>
+            <select
+              className="st-audio-select"
+              value={dnd ? "on" : "off"}
+              onChange={(e) => {
+                setDnd(e.target.value === "on");
+                sound.play("toggle");
+              }}
+            >
+              <option value="off">关</option>
+              <option value="on">开</option>
+            </select>
+          </label>
+          <label className="st-audio-field">
+            <span>计时</span>
+            <select
+              className="st-audio-select"
+              value={breakMode}
+              onChange={(e) => {
+                setBreakMode(e.target.value);
+                sound.play("click");
+              }}
+            >
+              {BREAK_MODES.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
 
