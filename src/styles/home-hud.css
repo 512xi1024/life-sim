@@ -995,16 +995,18 @@
 }
 
 .room-overlay-close {
+  position: relative;
+  z-index: 2;
   flex-shrink: 0;
-  height: 40px;
-  padding: 0 16px 0 12px;
+  height: 44px;
+  padding: 0 18px 0 14px;
   white-space: nowrap;
   border-radius: 999px;
-  border: 2px solid rgba(140, 100, 60, 0.45);
-  background: rgba(253, 244, 227, 0.95);
-  color: #4a3626;
-  font-size: 14px;
-  font-weight: 700;
+  border: 2px solid rgba(140, 100, 60, 0.55);
+  background: #fff7e2;
+  color: #3f2d1f;
+  font-size: 15px;
+  font-weight: 800;
   letter-spacing: 0.04em;
   cursor: pointer;
   display: inline-flex;
@@ -1012,9 +1014,13 @@
   justify-content: center;
   gap: 6px;
   box-shadow:
-    0 4px 0 rgba(80, 50, 26, 0.35),
-    0 8px 20px rgba(20, 12, 6, 0.3);
+    0 4px 0 rgba(80, 50, 26, 0.4),
+    0 8px 20px rgba(20, 12, 6, 0.35);
   transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.room-overlay-exit-bottom {
+  display: none;
 }
 
 .room-overlay-close:hover {
@@ -1180,6 +1186,18 @@
   .hh-sound-pop {
     left: 0;
     width: 236px;
+  }
+
+  .room-overlay-close {
+    display: none;
+  }
+
+  .room-overlay-exit-bottom {
+    display: inline-flex;
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 65;
   }
 }
 

@@ -57,11 +57,21 @@ export function RoomOverlay({ open, onClose }: { open: boolean; onClose: () => v
   if (!open) return null;
 
   return (
-    <div ref={trapRef} className="room-overlay" role="dialog" aria-modal="true" aria-label="布置房间">
+    <div
+      ref={trapRef}
+      className="room-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="布置房间"
+      onClick={(event) => {
+        // 点四周暗色留白即可退出；点房间本身/展示位不误触
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <div className="room-overlay-head">
         <div className="room-overlay-headtext">
           <strong>布置房间</strong>
-          <small>点击空展示位摆放收藏品；点击已摆放的可替换或移动</small>
+          <small>点击空展示位摆放收藏品；点击已摆放的可替换或移动 · 按 Esc 或点「退出布置」离开</small>
         </div>
         <button type="button" className="room-overlay-close" onClick={onClose} aria-label="关闭布置房间">
           <X size={18} aria-hidden />
@@ -76,6 +86,16 @@ export function RoomOverlay({ open, onClose }: { open: boolean; onClose: () => v
           onPlacedClick={(slot) => setPickerSlot(slot)}
         />
       </div>
+      {/* 小屏：右上角按钮可能被标题挤开，右下角再放一个固定退出按钮 */}
+      <button
+        type="button"
+        className="room-overlay-close room-overlay-exit-bottom"
+        onClick={onClose}
+        aria-label="退出布置房间"
+      >
+        <X size={18} aria-hidden />
+        <span>退出布置</span>
+      </button>
       <SlotPickerModal open={pickerSlot !== null} slot={pickerSlot} onClose={() => setPickerSlot(null)} />
     </div>
   );
