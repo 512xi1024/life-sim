@@ -1110,7 +1110,7 @@ export function StudyRoomPage() {
                 </div>
               </div>
 
-              {visibleRooms.map((item, index) => {
+              {visibleRooms.map((item) => {
                 const visual = ROOM_VISUALS[item.id] ?? {
                   image: "/ui/study-library.webp",
                   bg: "#e0eeda",
@@ -1123,7 +1123,7 @@ export function StudyRoomPage() {
                   <button
                     key={item.id}
                     type="button"
-                    className={cx("st-room-card", index === 0 && "is-featured")}
+                    className="st-room-card"
                     style={{ "--room-bg": visual.bg } as CSSProperties}
                     onClick={() => {
                       sound.play("open");

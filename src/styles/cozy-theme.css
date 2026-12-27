@@ -394,7 +394,6 @@ body .st-room-enter {
     0 5px 10px rgba(58, 38, 20, 0.16);
 }
 
-body .st-room-card.is-featured .st-room-enter,
 body .st-room-card:hover .st-room-enter {
   background:
     repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.055) 0 2px, transparent 2px 11px),
