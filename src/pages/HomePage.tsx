@@ -3,6 +3,7 @@ import { LoaderCircle, Plus, UserRound, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileImage } from "../components/common/FileImage";
+import { HomeMenuIcon } from "../components/home/homeMenuIcons";
 import { MomentFormModal } from "../components/moments/MomentFormModal";
 import { JournalOverlay } from "../components/room/JournalOverlay";
 import { NotebookOverlay } from "../components/room/NotebookOverlay";
@@ -387,19 +388,22 @@ export function HomePage() {
         </span>
       </motion.button>
 
-      {/* 左侧：锈橙异形月牙色块（右缘内凹大圆弧）+ 灰色条状菜单 */}
+      {/* 左侧：挂在屋顶下的木牌菜单（屋檐 + 挂绳 + 小花 + 蝴蝶结，按钮为纸牌条） */}
       <nav className="hh-sidebar" aria-label="小屋手册">
-        <svg className="hh-sidebar-shape" viewBox="0 0 500 900" preserveAspectRatio="none" aria-hidden focusable="false">
-          <defs>
-            <linearGradient id="hh-sidebar-grad" x1="0" y1="0" x2="0.7" y2="1">
-              <stop offset="0" stopColor="#c16327" />
-              <stop offset="0.55" stopColor="#b8571f" />
-              <stop offset="1" stopColor="#a94a18" />
-            </linearGradient>
-          </defs>
-          <path d="M0 0 H500 A938 938 0 0 0 500 900 H0 Z" fill="url(#hh-sidebar-grad)" />
-        </svg>
-        <div className="hh-sidebar-list" ref={dragSort.listRef}>
+        <span className="hh-sign-rope hh-sign-rope-l" aria-hidden />
+        <span className="hh-sign-rope hh-sign-rope-r" aria-hidden />
+        <div className="hh-sign">
+          <svg className="hh-sign-roof" viewBox="0 0 132 72" aria-hidden focusable="false">
+            <path d="M9 48 66 10l57 38v14H9Z" fill="#a5713f" stroke="#5f3d21" strokeWidth="5" strokeLinejoin="round" />
+            <circle cx="66" cy="43" r="13.5" fill="#f8ecd4" stroke="#5f3d21" strokeWidth="4" />
+            <circle cx="66" cy="43" r="5" fill="#d79a55" />
+          </svg>
+          <div className="hh-sign-board">
+            <span className="hh-sign-flower hh-sign-flower-1" aria-hidden />
+            <span className="hh-sign-flower hh-sign-flower-2" aria-hidden />
+            <span className="hh-sign-leaf hh-sign-leaf-1" aria-hidden />
+            <span className="hh-sign-leaf hh-sign-leaf-2" aria-hidden />
+            <div className="hh-sidebar-list" ref={dragSort.listRef}>
           {orderedMenuItems.map((item) => (
             <div
               key={item.key}
@@ -423,8 +427,8 @@ export function HomePage() {
                 aria-haspopup={item.key === "daily" ? "dialog" : undefined}
                 title="按住拖动排序，Alt+↑/↓ 也可移动"
               >
-                <span className="hh-menu-grip" aria-hidden>
-                  ⠿
+                <span className="hh-menu-icon" aria-hidden>
+                  <HomeMenuIcon name={item.key} />
                 </span>
                 <span className="hh-menu-label">{item.label}</span>
                 {item.badge !== undefined && <span className="hh-menu-count">{item.badge}</span>}
@@ -511,6 +515,14 @@ export function HomePage() {
               )}
             </div>
           ))}
+            </div>
+            <svg className="hh-sign-bow" viewBox="0 0 100 54" aria-hidden focusable="false">
+              <path d="M47 24C30 4 10 8 12 25c1.6 13 19 13 35 3Z" fill="#c08a55" stroke="#5f3d21" strokeWidth="4" strokeLinejoin="round" />
+              <path d="M53 24C70 4 90 8 88 25c-1.6 13-19 13-35 3Z" fill="#c08a55" stroke="#5f3d21" strokeWidth="4" strokeLinejoin="round" />
+              <path d="M45 31c-6 8-12 13-21 17M55 31c6 8 12 13 21 17" fill="none" stroke="#5f3d21" strokeWidth="4" strokeLinecap="round" />
+              <ellipse cx="50" cy="27" rx="9" ry="8" fill="#d9a46c" stroke="#5f3d21" strokeWidth="4" />
+            </svg>
+          </div>
         </div>
       </nav>
 
@@ -518,19 +530,8 @@ export function HomePage() {
         <div className="hh-quest-backdrop" aria-hidden onClick={() => setQuestOpen(false)} />
       )}
 
-      {/* 左下 icon：打扮 / 声音 / 设置 */}
+      {/* 左下 icon：声音 / 设置 */}
       <div className="hh-corner-left">
-        <motion.button
-          type="button"
-          className="hh-corner-btn is-icon"
-          whileTap={{ scale: 0.9 }}
-          onClick={() => go("/dressup")}
-          aria-label="打扮伙伴"
-          title="打扮伙伴"
-        >
-          <img src="/ui/home/icon-dressup.svg" alt="" draggable={false} />
-        </motion.button>
-
         <div className="hh-sound-wrap" ref={soundWrapRef}>
           <button
             type="button"
