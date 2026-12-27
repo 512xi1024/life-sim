@@ -7,8 +7,10 @@ export const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
 export const MAX_IMAGES_PER_MOMENT = 9;
 export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-const COMPRESS_THRESHOLD = 1.5 * 1024 * 1024;
-const MAX_DIMENSION = 1600;
+/** 上传图片统一转为 WebP 保存：最长边超过该值时等比缩小 */
+export const WEBP_MAX_DIMENSION = 1600;
+/** WebP 编码质量（0–1） */
+export const WEBP_QUALITY = 0.85;
 
 function validateImage(file: File): void {
   if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
@@ -26,8 +28,13 @@ function validateImage(file: File): void {
   }
 }
 
-async function compressImage(file: File): Promise<File> {
-  if (file.size <= COMPRESS_THRESHOLD) return file;
+/**
+ * 用户上传图片统一转为 WebP（JPG / PNG / WebP 都重新编码）：
+ * - 最长边超过 WEBP_MAX_DIMENSION 时等比缩小；
+ * - 透明底的 PNG 保留 alpha 写入 WebP；
+ * - 没有 Canvas 或不支持 WebP 编码（旧浏览器、测试环境）时回退原文件，不阻塞上传。
+ */
+async function convertToWebp(file: File): Promise<File> {
   if (typeof document === "undefined" || typeof URL.createObjectURL !== "function") {
     return file;
   }
@@ -39,36 +46,40 @@ async function compressImage(file: File): Promise<File> {
       img.onerror = () => reject(new Error("图片解码失败"));
       img.src = objectUrl;
     });
-    const scale = Math.min(1, MAX_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight));
-    const width = Math.max(1, Math.round(image.naturalWidth * scale));
-    const height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const naturalWidth = image.naturalWidth || image.width;
+    const naturalHeight = image.naturalHeight || image.height;
+    if (!naturalWidth || !naturalHeight) return file;
+    const scale = Math.min(
+      1,
+      WEBP_MAX_DIMENSION / Math.max(naturalWidth, naturalHeight),
+    );
+    const width = Math.max(1, Math.round(naturalWidth * scale));
+    const height = Math.max(1, Math.round(naturalHeight * scale));
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
     ctx.drawImage(image, 0, 0, width, height);
-    const type = file.type === "image/png" ? "image/png" : "image/webp";
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, type, 0.85),
+      canvas.toBlob(resolve, "image/webp", WEBP_QUALITY),
     );
-    if (!blob || blob.size >= file.size) return file;
-    const baseName = file.name.replace(/\.[^.]+$/, "");
-    return new File([blob], `${baseName}.${type === "image/png" ? "png" : "webp"}`, {
-      type,
-    });
+    // 浏览器不支持 WebP 编码时 toBlob 会回落成 PNG，这里回退原文件避免假 WebP
+    if (!blob || blob.type !== "image/webp") return file;
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
+    return new File([blob], `${baseName}.webp`, { type: "image/webp" });
   } catch {
-    // 压缩只是优化，失败时使用原图，不阻塞上传
+    // 转换只是优化：解码失败等情况下继续使用原图，不阻塞上传
     return file;
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
 }
 
-/** 校验 → 必要时压缩 → 存入 IndexedDB files 表（Blob 与业务数据分离） */
+/** 校验 → 统一转为 WebP → 存入 IndexedDB files 表（Blob 与业务数据分离） */
 export async function processAndStoreImage(file: File): Promise<StoredFile> {
   validateImage(file);
-  const processed = await compressImage(file);
+  const processed = await convertToWebp(file);
   if (processed.size > MAX_IMAGE_SIZE) {
     throw new AppError("FILE_TOO_LARGE", "压缩后的图片仍超过 10MB，请更换图片");
   }

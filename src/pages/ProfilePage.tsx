@@ -262,7 +262,7 @@ export function ProfilePage() {
                       </button>
                     )}
                     <p className="mt-2 text-[11.5px] text-ink-faint">
-                      头像支持 JPG / PNG / WebP，不超过 10MB，较大图片会自动压缩后保存在本地。
+                      头像支持 JPG / PNG / WebP，不超过 10MB，上传后会自动转为 WebP 压缩保存在本地。
                     </p>
                   </div>
                 </section>

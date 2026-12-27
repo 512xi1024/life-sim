@@ -17,7 +17,7 @@ interface ImageUploaderProps {
 }
 
 /**
- * 图片上传：选择 → 校验类型/大小 → 压缩（必要时）→ 存入 IndexedDB files 表 → 返回 fileId。
+ * 图片上传：选择 → 校验类型/大小 → 统一转为 WebP 并压缩 → 存入 IndexedDB files 表 → 返回 fileId。
  * 业务记录只持有 fileId，不直接保存文件内容。
  */
 export function ImageUploader({
@@ -122,7 +122,7 @@ export function ImageUploader({
         aria-label="选择图片文件"
       />
       <p className="field-hint">
-        支持 JPG / PNG / WebP，单张不超过 10MB，最多 {max} 张（当前 {value.length}/{max}）
+        支持 JPG / PNG / WebP，单张不超过 10MB，上传后统一转为 WebP 保存，最多 {max} 张（当前 {value.length}/{max}）
       </p>
       <ImageViewer fileIds={value} index={viewerIndex} onClose={() => setViewerIndex(null)} onIndexChange={setViewerIndex} />
     </div>

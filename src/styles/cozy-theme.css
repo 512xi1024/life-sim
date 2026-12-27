@@ -2,7 +2,7 @@
    手绘奶油木框主题（cozy-theme）
    - 参考 design/ui-style-reference.png：暖奶油底、棕色手绘描边、
      木框纸页、纸牌按钮、蘑菇/叶芽/小猫装饰
-   - 装饰素材裁剪自参考图：public/ui/decors/*.png
+   - 装饰素材裁剪自参考图：public/ui/decors/*.webp
    - 在 index.css / quilt.css / cozy-buttons.css 之后加载，
      用 body 前缀提高优先级，覆盖旧皮肤并保持全局统一
    ============================================================ */
@@ -176,7 +176,7 @@ body .qp-empty::before {
   content: "";
   width: min(300px, 82%);
   aspect-ratio: 582 / 286;
-  background: url("/ui/decors/cat-banner.png") center / contain no-repeat;
+  background: url("/ui/decors/cat-banner.webp") center / contain no-repeat;
   mix-blend-mode: multiply;
   margin-bottom: 2px;
   pointer-events: none;
@@ -199,7 +199,7 @@ body .qp-state-card::before {
   content: "";
   width: 84px;
   aspect-ratio: 160 / 135;
-  background: url("/ui/decors/sprout.png") center / contain no-repeat;
+  background: url("/ui/decors/sprout.webp") center / contain no-repeat;
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -612,7 +612,7 @@ body .hh-profile::after {
   bottom: -22px;
   width: 50px;
   height: 62px;
-  background: url("/ui/decors/flower.png") center / contain no-repeat;
+  background: url("/ui/decors/flower.webp") center / contain no-repeat;
   mix-blend-mode: multiply;
   -webkit-mask-image: radial-gradient(ellipse at 50% 55%, #000 38%, transparent 74%);
   mask-image: radial-gradient(ellipse at 50% 55%, #000 38%, transparent 74%);

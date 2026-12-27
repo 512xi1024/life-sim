@@ -551,7 +551,7 @@ export function HomePage() {
             title={ambientEnabled || soundEnabled ? "声音已开启 · 声音设置" : "声音已关闭 · 声音设置"}
           >
             <img
-              src={ambientEnabled || soundEnabled ? "/ui/home/icon-sound-on.png" : "/ui/home/icon-sound-off.png"}
+              src={ambientEnabled || soundEnabled ? "/ui/home/icon-sound-on.webp" : "/ui/home/icon-sound-off.webp"}
               alt=""
               draggable={false}
             />
@@ -599,7 +599,7 @@ export function HomePage() {
           aria-label="设置与备份"
           title="设置与备份"
         >
-          <img src="/ui/home/icon-settings.png" alt="" draggable={false} />
+          <img src="/ui/home/icon-settings.webp" alt="" draggable={false} />
         </button>
       </div>
 
@@ -629,7 +629,7 @@ export function HomePage() {
           aria-label="记录此刻"
           title="记录此刻"
         >
-          <img src="/ui/home/icon-record.png" alt="" draggable={false} />
+          <img src="/ui/home/icon-record.webp" alt="" draggable={false} />
         </motion.button>
       </div>
 
