@@ -5,6 +5,7 @@ import "./index.css";
 import "./styles/quilt.css";
 import "./styles/cozy-buttons.css";
 import "./styles/cozy-theme.css";
+import "./styles/splash.css";
 
 const container = document.getElementById("root");
 if (!container) {

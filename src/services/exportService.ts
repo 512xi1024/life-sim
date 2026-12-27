@@ -180,7 +180,7 @@ function parseBackupBytes(bytes: Uint8Array): ParsedBackup {
   try {
     zip = unzipSync(bytes);
   } catch {
-    throw new AppError("BACKUP_INVALID", "这个文件不是有效的 LIFE / SIM 备份包（ZIP）");
+    throw new AppError("BACKUP_INVALID", "这个文件不是有效的 为WEI 备份包（ZIP）");
   }
   const manifestBytes = zip["backup.json"];
   if (!manifestBytes) {
@@ -197,7 +197,7 @@ function parseBackupBytes(bytes: Uint8Array): ParsedBackup {
     .passthrough()
     .safeParse(raw);
   if (!formatCheck.success) {
-    throw new AppError("BACKUP_INVALID", "这不是 LIFE / SIM 的备份文件，或文件已损坏");
+    throw new AppError("BACKUP_INVALID", "这不是 为WEI 的备份文件，或文件已损坏");
   }
   if (formatCheck.data.dbVersion > DB_VERSION) {
     throw new AppError(

@@ -1,5 +1,5 @@
 /**
- * LIFE / SIM 领域类型定义（唯一数据契约来源）
+ * 为WEI 领域类型定义（唯一数据契约来源）
  * 所有持久化数据结构都在此声明，Service / Repository / Store / UI 共用。
  */
 

@@ -1,12 +1,16 @@
-import { Component, Fragment, Suspense, lazy, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, Fragment, Suspense, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import { renderAvatar } from "./assets/avatarArt";
 import { AppLayout } from "./components/layout/AppLayout";
 import { GamePage } from "./components/layout/GamePage";
 import { ConfirmDialog } from "./components/common/ConfirmDialog";
+import { LoadingTransition } from "./components/common/LoadingTransition";
+import { RouteLoadingOverlay, lazyPage } from "./components/common/lazyPage";
+import { SplashScreen } from "./components/common/SplashScreen";
 import { ToastViewport } from "./components/common/Toast";
 import { UnlockOverlay } from "./components/collection/UnlockOverlay";
 import { OnboardingStory } from "./components/onboarding/OnboardingStory";
+import { APP_NAME } from "./config";
 import { initializeDatabase } from "./infra/seed";
 import { ambient } from "./services/ambientService";
 import { furnitureService } from "./services/furnitureService";
@@ -20,23 +24,23 @@ import { usePresenceStore } from "./stores/usePresenceStore";
 import { useUserStore } from "./stores/useUserStore";
 // 路由级代码分割（修改2）：所有页面按需懒加载，让主包降到 500kB 以下。
 // 页面均为命名导出，lazy 需用 .then 转成默认导出。
-const DailyPage = lazy(() => import("./pages/DailyPage").then((m) => ({ default: m.DailyPage })));
-const DressUpPage = lazy(() => import("./pages/DressUpPage").then((m) => ({ default: m.DressUpPage })));
-const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
-const ProjectsPage = lazy(() => import("./pages/ProjectsPage").then((m) => ({ default: m.ProjectsPage })));
-const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage").then((m) => ({ default: m.ProjectDetailPage })));
-const MomentsPage = lazy(() => import("./pages/MomentsPage").then((m) => ({ default: m.MomentsPage })));
-const MomentDetailPage = lazy(() => import("./pages/MomentDetailPage").then((m) => ({ default: m.MomentDetailPage })));
-const CollectionPage = lazy(() => import("./pages/CollectionPage").then((m) => ({ default: m.CollectionPage })));
-const CollectionDetailPage = lazy(() => import("./pages/CollectionDetailPage").then((m) => ({ default: m.CollectionDetailPage })));
-const FriendsPage = lazy(() => import("./pages/FriendsPage").then((m) => ({ default: m.FriendsPage })));
-const FriendDetailPage = lazy(() => import("./pages/FriendDetailPage").then((m) => ({ default: m.FriendDetailPage })));
-const ProfilePage = lazy(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
-const SettingsPage = lazy(() => import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
-const StudyRoomPage = lazy(() => import("./pages/StudyRoomPage").then((m) => ({ default: m.StudyRoomPage })));
+const DailyPage = lazyPage(() => import("./pages/DailyPage").then((m) => ({ default: m.DailyPage })));
+const DressUpPage = lazyPage(() => import("./pages/DressUpPage").then((m) => ({ default: m.DressUpPage })));
+const HomePage = lazyPage(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
+const ProjectsPage = lazyPage(() => import("./pages/ProjectsPage").then((m) => ({ default: m.ProjectsPage })));
+const ProjectDetailPage = lazyPage(() => import("./pages/ProjectDetailPage").then((m) => ({ default: m.ProjectDetailPage })));
+const MomentsPage = lazyPage(() => import("./pages/MomentsPage").then((m) => ({ default: m.MomentsPage })));
+const MomentDetailPage = lazyPage(() => import("./pages/MomentDetailPage").then((m) => ({ default: m.MomentDetailPage })));
+const CollectionPage = lazyPage(() => import("./pages/CollectionPage").then((m) => ({ default: m.CollectionPage })));
+const CollectionDetailPage = lazyPage(() => import("./pages/CollectionDetailPage").then((m) => ({ default: m.CollectionDetailPage })));
+const FriendsPage = lazyPage(() => import("./pages/FriendsPage").then((m) => ({ default: m.FriendsPage })));
+const FriendDetailPage = lazyPage(() => import("./pages/FriendDetailPage").then((m) => ({ default: m.FriendDetailPage })));
+const ProfilePage = lazyPage(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
+const SettingsPage = lazyPage(() => import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const StudyRoomPage = lazyPage(() => import("./pages/StudyRoomPage").then((m) => ({ default: m.StudyRoomPage })));
 
 /** 3D 房间实验页：懒加载，three.js 不进主包 */
-const Room3DLab = lazy(() => import("./pages/lab/Room3DLab"));
+const Room3DLab = lazyPage(() => import("./pages/lab/Room3DLab"));
 
 class AppErrorBoundary extends Component<
   { children: ReactNode },
@@ -51,7 +55,7 @@ class AppErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("LIFE / SIM 页面渲染出错：", error, info);
+    console.error(`${APP_NAME} 页面渲染出错：`, error, info);
     // 这类 DOM 时序错误大多是一次性的：自动重挂一次组件树，成功后用户完全无感
     if (this.autoRetried) return;
     this.autoRetried = true;
@@ -238,7 +242,7 @@ function AppShell() {
           <Route
             path="/lab/room3d"
             element={
-              <Suspense fallback={<div className="p-6 text-[13px] text-ink-soft">正在加载 3D 实验…</div>}>
+              <Suspense fallback={null}>
                 <Room3DLab />
               </Suspense>
             }
@@ -248,6 +252,7 @@ function AppShell() {
         </Route>
       </Routes>
       {!onboardingCompleted && <OnboardingStory />}
+      <RouteLoadingOverlay />
       <UnlockOverlay />
       <ConfirmDialog />
       <ToastViewport />
@@ -258,9 +263,8 @@ function AppShell() {
 export function App() {
   const [bootState, setBootState] = useState<"loading" | "ready" | "error">("loading");
   const [bootError, setBootError] = useState<string>("");
-  // 开屏角色 = 用户换装后的虚拟伙伴形象（init 完成后自动切换成存档形象）
-  const splashAvatarConfig = useAvatarStore((s) => s.config);
-  const splashAvatar = useMemo(() => renderAvatar(splashAvatarConfig, 96), [splashAvatarConfig]);
+  // 开屏插画 + 「点击进入」：每次刷新/重新打开先出现一次，点击后才挂载应用内容
+  const [entered, setEntered] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -284,44 +288,37 @@ export function App() {
     };
   }, []);
 
-  if (bootState === "loading") {
-    return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-paper px-4 text-center">
-        <div className="paper-texture flex h-24 w-24 items-center justify-center overflow-hidden rounded-[28px] bg-cream shadow-[0_8px_24px_rgba(101,87,77,0.12)]">
-          <img src={splashAvatar} alt="你的伙伴" className="h-full w-full object-contain" draggable={false} />
-        </div>
-        <div className="font-serif text-[20px] font-bold text-ink">LIFE / SIM</div>
-        <div className="flex items-center gap-2 text-[13px] text-ink-soft" role="status">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-sage/40 border-t-forest" aria-hidden />
-          正在打开你的小屋…
-        </div>
-      </div>
-    );
-  }
-
-  if (bootState === "error") {
-    return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-paper p-4">
-        <div className="card card-pad w-full max-w-[440px] text-center" role="alert">
-          <h1 className="font-serif text-[20px] font-bold text-ink">无法打开本地存档</h1>
-          <p className="mt-2 break-words text-[13px] leading-relaxed text-ink-soft">{bootError}</p>
-          <p className="mt-1.5 text-[12px] text-ink-faint">
-            请确认浏览器允许本地站点使用 IndexedDB（例如不是完全禁用 Cookie / 站点数据的隐私模式），然后重试。
-          </p>
-          <button type="button" className="btn btn-primary mt-4" onClick={() => window.location.reload()}>
-            重新尝试
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <AppErrorBoundary>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
-    </AppErrorBoundary>
+    <>
+      {entered && bootState === "loading" && <LoadingTransition />}
+      {entered && bootState === "error" && (
+        <motion.div
+          className="flex min-h-[100dvh] items-center justify-center bg-paper p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+        >
+          <div className="card card-pad w-full max-w-[440px] text-center" role="alert">
+            <h1 className="font-serif text-[20px] font-bold text-ink">无法打开本地存档</h1>
+            <p className="mt-2 break-words text-[13px] leading-relaxed text-ink-soft">{bootError}</p>
+            <p className="mt-1.5 text-[12px] text-ink-faint">
+              请确认浏览器允许本地站点使用 IndexedDB（例如不是完全禁用 Cookie / 站点数据的隐私模式），然后重试。
+            </p>
+            <button type="button" className="btn btn-primary mt-4" onClick={() => window.location.reload()}>
+              重新尝试
+            </button>
+          </div>
+        </motion.div>
+      )}
+      {entered && bootState === "ready" && (
+        <AppErrorBoundary>
+          <BrowserRouter>
+            <AppShell />
+          </BrowserRouter>
+        </AppErrorBoundary>
+      )}
+      <AnimatePresence>{!entered && <SplashScreen key="splash" onEnter={() => setEntered(true)} />}</AnimatePresence>
+    </>
   );
 }
 

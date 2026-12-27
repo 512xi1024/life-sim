@@ -14,19 +14,8 @@ export function AppLayout() {
   return (
     <div className={hidePet ? "app-shell is-immersive no-pet-float" : "app-shell is-immersive"}>
       <main className="app-main">
-        <Suspense
-          fallback={
-            <div className="flex min-h-[60dvh] items-center justify-center" role="status">
-              <span className="flex items-center gap-2 text-[13px] text-ink-soft">
-                <span
-                  className="h-4 w-4 animate-spin rounded-full border-2 border-sage/40 border-t-forest"
-                  aria-hidden
-                />
-                正在打开这一页…
-              </span>
-            </div>
-          }
-        >
+        {/* 页面分包加载的整屏转场由 AppShell 里的 RouteLoadingOverlay 统一负责（避免双重转场、打乱两张图的轮换） */}
+        <Suspense fallback={null}>
           <Outlet />
         </Suspense>
       </main>
