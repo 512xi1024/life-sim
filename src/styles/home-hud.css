@@ -364,60 +364,49 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: clamp(33px, 5vh, 48px);
+  height: clamp(34px, 5.2vh, 56px);
   padding: 0 34px;
-  border: 2px solid #c9a878;
-  border-radius: 12px 15px 11px 14px / 14px 11px 15px 12px;
-  color: #6b4a2b;
+  border: 0;
+  border-radius: 0;
+  color: #5a3e23;
   font: inherit;
-  font-size: clamp(12.5px, 1.8vh, 17.5px);
+  font-size: clamp(12px, 2vh, 18px);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
   cursor: grab;
   user-select: none;
   /* 移动端：按住卡片即可拖拽，不被页面滚动抢走手势 */
   touch-action: none;
   -webkit-touch-callout: none;
-  background:
-    radial-gradient(120% 140% at 20% 0%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, #fdf7e8 0%, #f3e1bf 100%);
-  box-shadow:
-    0 2px 0 #c4a26c,
-    0 5px 8px rgba(40, 22, 8, 0.26),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background-color: transparent;
+  background-image: url("/ui/home/menu-button-skin.webp");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center;
+  box-shadow: none;
   transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease,
-    filter 0.16s ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
 }
 
 .hh-menu-item:hover {
-  transform: translateY(-1px) scale(1.012);
+  transform: translate(4px) rotate(-0.3deg);
   filter: brightness(1.03);
-  box-shadow:
-    0 3px 0 #c4a26c,
-    0 8px 12px rgba(40, 22, 8, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 .hh-menu-item:active {
-  transform: translateY(1px) scale(0.99);
+  transform: translate(2px) scale(0.985);
 }
 
-/* 选中（展开今日任务小窗）时的浅黄高亮 */
+/* 选中（展开今日任务小窗）时沿用同一张纸牌皮肤 */
 .hh-menu-item.is-open {
-  border-color: #d3a548;
-  color: #5c3f1f;
-  background:
-    radial-gradient(120% 140% at 20% 0%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, #fdf6cf 0%, #f7e39c 100%);
-  box-shadow:
-    0 2px 0 #d1a85d,
-    0 0 0 2px rgba(255, 232, 160, 0.85),
-    0 0 18px rgba(255, 214, 110, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  transform: scale(1.015);
+  color: #5a3e23;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  background-color: transparent;
+  background-image: url("/ui/home/menu-button-skin.webp");
+  transform: translate(4px);
 }
 
 .hh-menu-item:focus-visible {
@@ -461,9 +450,13 @@
   pointer-events: none;
   cursor: grabbing;
   transform: scale(1.04);
-  border-color: color-mix(in srgb, var(--ui-brand) 55%, transparent);
-  background-color: var(--ui-surface-2);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  border: 0;
+  background-color: transparent;
+  background-image: url("/ui/home/menu-button-skin.webp");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center;
+  box-shadow: none;
   transition: none;
   filter: none;
   will-change: left, top, transform;

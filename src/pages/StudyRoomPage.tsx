@@ -55,21 +55,21 @@ const STATE_LABELS: Record<ParticipantState, string> = {
 
 const ROOM_VISUALS: Record<string, { image: string; bg: string; tags: string[]; friendOn?: boolean; focus: number }> = {
   night: {
-    image: "/ui/study-night.webp",
+    image: "/ui/study-night-room.webp",
     bg: "#e0e8fb",
     tags: ["静音自习", "窗外细雨"],
     friendOn: true,
     focus: 82,
   },
   morning: {
-    image: "/ui/study-morning.webp",
+    image: "/ui/study-morning-day.webp",
     bg: "#ffe6cd",
     tags: ["晨读", "林间鸟鸣"],
     friendOn: true,
     focus: 64,
   },
   library: {
-    image: "/ui/study-library.webp",
+    image: "/ui/study-library-room.webp",
     bg: "#e0eeda",
     tags: ["深度专注", "书桌写字"],
     focus: 91,
@@ -1112,7 +1112,7 @@ export function StudyRoomPage() {
 
               {visibleRooms.map((item) => {
                 const visual = ROOM_VISUALS[item.id] ?? {
-                  image: "/ui/study-library.webp",
+                  image: "/ui/study-library-room.webp",
                   bg: "#e0eeda",
                   tags: ["自定义房间"],
                   focus: 50,

@@ -1,8 +1,7 @@
 import { motion } from "framer-motion";
-import { LoaderCircle, Plus, UserRound, X } from "lucide-react";
+import { LoaderCircle, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileImage } from "../components/common/FileImage";
 import { HomeMenuIcon } from "../components/home/homeMenuIcons";
 import { renderAvatar } from "../assets/avatarArt";
 import { MomentFormModal } from "../components/moments/MomentFormModal";
@@ -382,15 +381,7 @@ export function HomePage() {
           <span className="hh-profile-quote">「{encouragement}」</span>
         </span>
         <span className="hh-profile-avatar" aria-hidden>
-          {profile?.avatarFileId ? (
-            <FileImage
-              fileId={profile.avatarFileId}
-              alt={profile.nickname ? `${profile.nickname}的头像` : "个人头像"}
-              className="h-full w-full"
-            />
-          ) : (
-            <UserRound size={22} aria-hidden />
-          )}
+          <img src="/ui/home/avatar-chibi.webp" alt="" draggable={false} />
         </span>
       </motion.button>
 
