@@ -118,8 +118,12 @@ export const OUTFIT_ART: Record<string, { thumb: string }> = {
   art_outfit_5: { thumb: "/ui/wardrobe/outfits/art_outfit_5_thumb.webp" },
 };
 
+/**
+ * 初始默认造型 = 首页主视觉女巫立绘（星紫侧马尾 · 异色瞳 · 麦穗田园装）。
+ * 首页角色头像与打扮伙伴共用同一份 config（useAvatarStore），换装后首页同步变化。
+ */
 export const DEFAULT_AVATAR: AvatarConfig = {
-  hairStyle: "art_hair_1",
+  hairStyle: "art_hair_5",
   hairColor: "color_chestnut",
   face: "art_face_1",
   outfit: "art_outfit_1",

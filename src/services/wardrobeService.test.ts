@@ -92,7 +92,8 @@ describe("wardrobeService：完成任务掉落换装部件", () => {
   });
 
   it("isPartUnlocked：基础部件恒可用；掉落部件需拥有；未知部件默认解锁", () => {
-    expect(isPartUnlocked("hairStyle", "art_hair_1", [])).toBe(true);
+    expect(isPartUnlocked("hairStyle", "art_hair_5", [])).toBe(true); // 初始默认造型
+    expect(isPartUnlocked("hairStyle", "art_hair_1", [])).toBe(true); // 旧默认保留可用
     expect(isPartUnlocked("face", "art_face_1", [])).toBe(true);
     expect(isPartUnlocked("outfit", "art_outfit_1", [])).toBe(true);
     expect(isPartUnlocked("hairStyle", "art_hair_2", [])).toBe(false);
@@ -107,7 +108,8 @@ describe("wardrobeService：完成任务掉落换装部件", () => {
     for (const legacyId of LEGACY_WARDROBE_DROP_IDS) {
       expect(WARDROBE_DROPS.some((drop) => drop.id === legacyId), legacyId).toBe(false);
     }
-    expect(WARDROBE_DROPS.length).toBe(12);
+    expect(WARDROBE_DROPS.length).toBe(11);
+    expect(WARDROBE_DROPS.some((drop) => drop.partId === "art_hair_5"), "默认造型部件不进掉落池").toBe(false);
   });
 
   it("rollDrop：触发时写入 wardrobeOwned 并通知订阅者", async () => {

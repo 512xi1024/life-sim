@@ -51,17 +51,19 @@
   pointer-events: none;
 }
 
-/* 首页主视觉：女巫立绘（线上替换美术，尺寸/位置与线上构建一致） */
+/* 首页角色立绘：与「打扮伙伴」同源（renderAvatar → /ui/wardrobe/looks/*.webp，1024×1365）。
+   原 hero-girl 图人物几乎铺满画布；looks 画布上下约 5%~6% 透明留白、人物约占 88% 高，
+   因此整体高度 ×1.125、顶部上移，让角色在屏幕上的大小/站姿与旧版主视觉一致。 */
 .hh-hero-character {
   position: absolute;
   left: 50%;
-  top: 12.3vh;
-  top: 12.3dvh;
+  top: 4.6vh;
+  top: 4.6dvh;
   z-index: 1;
-  height: min(112.9vh, 220vw);
-  height: min(112.9dvh, 220vw);
+  height: min(127vh, 247vw);
+  height: min(127dvh, 247vw);
   width: auto;
-  transform: translate(-48%, 0);
+  transform: translate(-50%, 0);
   pointer-events: none;
   user-select: none;
   filter: drop-shadow(0 12px 10px rgba(48, 28, 15, 0.3));
@@ -1205,9 +1207,9 @@
   .hh-hero-character {
     position: fixed;
     top: auto;
-    bottom: 82px;
-    height: clamp(120px, calc(100vh - 444px), 54vh);
-    height: clamp(120px, calc(100dvh - 444px), 54dvh);
+    bottom: 74px;
+    height: clamp(135px, calc((100vh - 444px) * 1.125), 60.75vh);
+    height: clamp(135px, calc((100dvh - 444px) * 1.125), 60.75dvh);
     transform: translateX(-50%);
   }
 }

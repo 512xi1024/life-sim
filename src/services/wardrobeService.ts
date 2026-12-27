@@ -52,21 +52,22 @@ export interface WardrobeDrop {
 export const WARDROBE_DROP_CHANCE = 0.35;
 
 /**
- * 基础部件：不需要掉落，始终可用。三套默认美术版（花饰麻花辫 / 异色瞳 / 麦穗田园装）。
+ * 基础部件：不需要掉落，始终可用。
+ * 初始默认造型（星紫侧马尾 / 异色瞳 / 麦穗田园装）= 首页女巫立绘；
+ * 旧默认的花饰麻花辫继续保留为始终可用，老存档换回它也不会被锁。
  * hairColor 不在掉落体系里；换装界面已移除发色选项，字段仅作旧 SVG 兼容。
  */
 export const BASE_UNLOCKS: Record<AvatarPartKind, string[]> = {
-  hairStyle: ["art_hair_1"],
+  hairStyle: ["art_hair_5", "art_hair_1"],
   face: ["art_face_1"],
   outfit: ["art_outfit_1"],
 };
 
-/** 可掉落的部件池（12 件，全部是美术版部件；旧 Q 版部件已移除） */
+/** 可掉落的部件池（11 件，全部是美术版部件；默认造型部件不在池内，旧 Q 版部件已移除） */
 export const WARDROBE_DROPS: WardrobeDrop[] = [
   { id: "w_art_hair_2", name: "栗棕卷发", kind: "hairStyle", partId: "art_hair_2", rarity: "珍贵", flavor: "软软卷卷，像把午后的阳光揉进了发梢。" },
   { id: "w_art_hair_3", name: "粉樱波波", kind: "hairStyle", partId: "art_hair_3", rarity: "珍贵", flavor: "粉粉的一刀，把春天剪成刚刚好的长度。" },
   { id: "w_art_hair_4", name: "森系双马尾", kind: "hairStyle", partId: "art_hair_4", rarity: "珍贵", flavor: "两束小辫子一甩，连风都跟着跑起来。" },
-  { id: "w_art_hair_5", name: "星紫侧马尾", kind: "hairStyle", partId: "art_hair_5", rarity: "珍贵", flavor: "把一小片星空束在耳后，走路也会发光。" },
   { id: "w_art_face_2", name: "绿眸", kind: "face", partId: "art_face_2", rarity: "珍贵", flavor: "望一眼春天，眼睛就染上了新叶的颜色。" },
   { id: "w_art_face_3", name: "粉眸", kind: "face", partId: "art_face_3", rarity: "限定", flavor: "看什么都带着一点草莓色的好心情。" },
   { id: "w_art_face_4", name: "困困眼", kind: "face", partId: "art_face_4", rarity: "珍贵", flavor: "雾气蒙蒙的眼睛，写着「再睡五分钟」。" },

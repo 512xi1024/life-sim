@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileImage } from "../components/common/FileImage";
 import { HomeMenuIcon } from "../components/home/homeMenuIcons";
+import { renderAvatar } from "../assets/avatarArt";
 import { MomentFormModal } from "../components/moments/MomentFormModal";
 import { JournalOverlay } from "../components/room/JournalOverlay";
 import { NotebookOverlay } from "../components/room/NotebookOverlay";
@@ -16,6 +17,7 @@ import { SETTING_KEYS, userRepo } from "../infra/repositories/userRepo";
 import { ambient } from "../services/ambientService";
 import { sound } from "../services/soundService";
 import { useCollectionStore } from "../stores/useCollectionStore";
+import { useAvatarStore } from "../stores/useAvatarStore";
 import { useMomentStore } from "../stores/useMomentStore";
 import { useProjectStore } from "../stores/useProjectStore";
 import { useTaskStore } from "../stores/useTaskStore";
@@ -91,8 +93,9 @@ function levelFromStats(
 
 /**
  * 首页 游戏 HUD（按用户参考图重做）：
- * 全屏女巫小屋场景；左侧锈橙色异形月牙色块 + 灰色条状菜单（点击「今日任务」向右展开小窗口）；
- * 右上小魔女问候 + 励志话语（个人主页入口，头像跟随个人主页设置）；左下打扮/声音/设置 icon；右下布置房间/记录此刻 icon。
+ * 全屏女巫小屋场景 + 与「打扮伙伴」同源的实时角色立绘（useAvatarStore.config → renderAvatar）；
+ * 左侧木牌菜单（拖拽排序，点击「今日任务」向右展开小窗口）；
+ * 右上小魔女问候 + 励志话语（个人主页入口，头像跟随个人主页设置）；左下声音/设置 icon；右下布置房间/记录此刻 icon。
  */
 export function HomePage() {
   const navigate = useNavigate();
@@ -118,6 +121,9 @@ export function HomePage() {
   const soundEnabled = useUserStore((s) => s.soundEnabled);
   const ambientEnabled = useUserStore((s) => s.ambientEnabled);
   const today = todayKey();
+  // 首页角色造型与「打扮伙伴」绑定：换装后 store 更新，首页立绘立即跟着换
+  const avatarConfig = useAvatarStore((s) => s.config);
+  const heroSrc = useMemo(() => renderAvatar(avatarConfig), [avatarConfig]);
 
   useEffect(() => {
     void useCollectionStore.getState().load();
@@ -348,7 +354,7 @@ export function HomePage() {
       </div>
       <img
         className="hh-hero-character"
-        src="/ui/home/hero-girl-a93cc1e7.webp"
+        src={heroSrc}
         alt=""
         draggable={false}
         aria-hidden
