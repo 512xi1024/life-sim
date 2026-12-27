@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { X } from "lucide-react";
 import { GamePage } from "../components/layout/GamePage";
 import { getRewardSet, REWARD_SETS } from "../domain/rewardSets";
 import { errorMessage } from "../domain/errors";
@@ -97,10 +98,11 @@ function ProjectMapCard({
   );
 }
 
-/** 长期项目（Figma「长期项目」）：溪谷探索地图 + 内联新建项目面板。 */
+/** 长期项目（Figma「长期项目」）：溪谷探索地图，点「新建项目」才展开右侧新建面板。 */
 export function ProjectsPage() {
   const navigate = useNavigate();
   const titleRef = useRef<HTMLInputElement>(null);
+  const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [goal, setGoal] = useState("");
   const [milestones, setMilestones] = useState("");
@@ -115,6 +117,12 @@ export function ProjectsPage() {
   useEffect(() => {
     void useProjectStore.getState().loadProjects();
   }, []);
+
+  useEffect(() => {
+    if (!creating) return;
+    const frame = window.requestAnimationFrame(() => titleRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [creating]);
 
   useEffect(() => {
     let cancelled = false;
@@ -181,6 +189,7 @@ export function ProjectsPage() {
       setTitle("");
       setGoal("");
       setMilestones("");
+      setCreating(false);
       sound.play("unlock");
       toast.success(`「${trimmed}」已经铺在地图上啦`);
     } catch (err) {
@@ -199,17 +208,19 @@ export function ProjectsPage() {
       actions={
         <button
           type="button"
-          className="qp-btn primary"
+          className={cx("qp-btn primary pj-new-btn", creating && "is-open")}
+          aria-expanded={creating}
+          aria-controls="pj-create-form"
           onClick={() => {
-            titleRef.current?.focus();
+            setCreating((open) => !open);
             sound.play("click");
           }}
         >
-          ＋ 新建项目
+          {creating ? "收起新建" : "＋ 新建项目"}
         </button>
       }
     >
-      <div className="pj-layout">
+      <div className={cx("pj-layout", creating && "is-open")}>
         <div className="pj-map">
           {loading && projects.length === 0 && (
             <div className="pj-map-empty">正在展开你的地图…</div>
@@ -228,7 +239,7 @@ export function ProjectsPage() {
           )}
           {!loading && !error && sorted.length === 0 && (
             <div className="pj-map-empty">
-              地图还是空的，右侧创建第一个长期项目吧。
+              地图还是空的，点右上角「＋ 新建项目」创建第一个长期项目吧。
             </div>
           )}
           {sorted.map((project, index) => (
@@ -246,14 +257,29 @@ export function ProjectsPage() {
           ))}
         </div>
 
+        {creating ? (
         <form
+          id="pj-create-form"
           className="pj-form"
           onSubmit={(event) => {
             event.preventDefault();
             void handleCreate();
           }}
         >
-          <h2>新建项目</h2>
+          <div className="pj-form-head">
+            <h2>新建项目</h2>
+            <button
+              type="button"
+              className="pj-form-close"
+              aria-label="关闭新建项目"
+              onClick={() => {
+                setCreating(false);
+                sound.play("click");
+              }}
+            >
+              <X size={20} strokeWidth={2.6} aria-hidden />
+            </button>
+          </div>
           <div className="pj-field">
             <label htmlFor="pj-title">名称</label>
             <input
@@ -326,6 +352,7 @@ export function ProjectsPage() {
             {saving ? "正在建造中…" : "＋ 创建项目"}
           </button>
         </form>
+        ) : null}
       </div>
     </GamePage>
   );

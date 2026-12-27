@@ -3037,10 +3037,31 @@
 
 .pj-layout {
   display: grid;
-  grid-template-columns: minmax(0, 870fr) minmax(0, 402fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 0;
+  gap: 0;
   height: 668px;
   min-height: 0;
+  transition: grid-template-columns 0.32s ease, gap 0.32s ease;
+}
+
+.pj-layout.is-open {
+  grid-template-columns: minmax(0, 870fr) minmax(0, 402fr);
+  gap: 24px;
+}
+
+.pj-layout.is-open .pj-form {
+  animation: pj-form-in 0.3s ease both;
+}
+
+@keyframes pj-form-in {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .pj-map {
@@ -3071,7 +3092,7 @@
 
 .pj-map-card {
   position: absolute;
-  width: calc(258 / 870 * 100%);
+  width: min(calc(258 / 870 * 100%), 340px);
   min-height: 108px;
   display: flex;
   flex-direction: column;
@@ -3230,6 +3251,46 @@
   font-size: 27px;
   font-weight: 800;
   color: var(--qp-ink);
+}
+
+.pj-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pj-form-head h2 {
+  margin: 0;
+}
+
+.pj-form-close {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #d9c4a2;
+  border-radius: 50%;
+  background: #f5ebd5;
+  color: #5a3e23;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.pj-form-close:hover {
+  background: #efdfc0;
+  transform: rotate(8deg);
+}
+
+.pj-form-close:focus-visible {
+  outline: 2px solid #a9b693;
+  outline-offset: 2px;
+}
+
+.pj-new-btn.is-open {
+  filter: brightness(0.94);
 }
 
 .pj-field {
@@ -3891,6 +3952,11 @@
     height: auto;
   }
 
+  .pj-layout.is-open {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
   .petp-states {
     min-height: 480px;
   }
@@ -4510,9 +4576,23 @@
   .st-room-cheer {
     animation: none;
   }
+  .pj-layout {
+    transition: none;
+  }
+  .pj-layout.is-open .pj-form {
+    animation: none;
+  }
 }
 
 html[data-reduce-motion="true"] .du-character,
 html[data-reduce-motion="true"] .st-room-cheer {
+  animation: none;
+}
+
+html[data-reduce-motion="true"] .pj-layout {
+  transition: none;
+}
+
+html[data-reduce-motion="true"] .pj-layout.is-open .pj-form {
   animation: none;
 }
