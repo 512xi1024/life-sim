@@ -257,7 +257,7 @@ export function HomePage() {
     try {
       await useUserStore.getState().setAmbientEnabled(next);
       if (next) sound.play("click");
-      toast.info(next ? "白噪音已开启 · 鸟鸣 / 虫鸣 / 风过林梢" : "白噪音已关闭");
+      toast.info(next ? "白噪音已开启 · 窗外细雨" : "白噪音已关闭");
     } catch (error) {
       if (next) ambient.stop();
       else ambient.start();
@@ -569,7 +569,7 @@ export function HomePage() {
               >
                 <span className="hh-sound-row-text">
                   <strong>白噪音</strong>
-                  <small>鸟鸣 · 虫鸣 · 风过林梢</small>
+                  <small>细雨 · 鸟鸣 · 翻书 · 炉火 · 溪水</small>
                 </span>
                 <span className={`hh-switch${ambientEnabled ? " is-on" : ""}`} aria-hidden>
                   <span />

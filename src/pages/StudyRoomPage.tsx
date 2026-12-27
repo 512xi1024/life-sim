@@ -4,7 +4,12 @@ import { createId } from "../domain/id";
 import { todayKey } from "../domain/date";
 import { focusService } from "../services/focusService";
 import { sound } from "../services/soundService";
-import { ambient, AMBIENT_SCENES, type AmbientScene } from "../services/ambientService";
+import {
+  ambient,
+  AMBIENT_SCENES,
+  DEFAULT_AMBIENT_SCENE,
+  type AmbientScene,
+} from "../services/ambientService";
 import {
   BOT_TICK_MS,
   CHEER_EMOJIS,
@@ -210,7 +215,7 @@ interface SceneChipsProps {
   onChange: (scene: AmbientScene) => void;
 }
 
-/** 白噪音场景选择（真实 Web Audio 合成：细雨 / 鸟鸣 / 翻书） */
+/** 白噪音场景选择（CC0 真实录音：细雨 / 鸟鸣 / 翻书 / 炉火 / 溪水） */
 function SceneChips({ value, onChange }: SceneChipsProps) {
   return (
     <div className="st-scene-chips" role="radiogroup" aria-label="白噪音场景">
@@ -340,7 +345,7 @@ export function StudyRoomPage() {
   // 回到大厅 / 页面卸载时：恢复 App 全局环境音偏好
   const restoreAppAmbient = useCallback(() => {
     if (ambientEnabledRef.current) {
-      ambient.setScene("forest");
+      ambient.setScene(DEFAULT_AMBIENT_SCENE);
       ambient.setVolume(1);
       ambient.start();
     } else {
