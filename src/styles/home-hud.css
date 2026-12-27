@@ -893,20 +893,40 @@
 }
 
 .room-overlay-close {
-  width: 40px;
+  flex-shrink: 0;
   height: 40px;
-  border-radius: 14px;
-  border: 1px solid rgba(253, 244, 227, 0.3);
-  background: rgba(253, 244, 227, 0.12);
-  color: #fdf4e3;
+  padding: 0 16px 0 12px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 2px solid rgba(140, 100, 60, 0.45);
+  background: rgba(253, 244, 227, 0.95);
+  color: #4a3626;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  box-shadow:
+    0 4px 0 rgba(80, 50, 26, 0.35),
+    0 8px 20px rgba(20, 12, 6, 0.3);
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .room-overlay-close:hover {
-  background: rgba(253, 244, 227, 0.22);
+  background: #fffdf7;
+}
+
+.room-overlay-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(80, 50, 26, 0.35);
+}
+
+.room-overlay-close:focus-visible {
+  outline: 2px solid #ffe9c4;
+  outline-offset: 2px;
 }
 
 .room-overlay-stage {

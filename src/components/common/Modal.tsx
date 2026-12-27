@@ -59,7 +59,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
             aria-modal="true"
             aria-label={typeof title === "string" ? title : "弹窗"}
             className={cx(
-              "relative z-10 w-full flex flex-col rounded-[24px] bg-cream shadow-[0_18px_50px_rgba(60,47,38,0.28)] border border-ink/10 max-h-[calc(100dvh-20px)] overflow-hidden",
+              "cozy-modal relative z-10 w-full flex flex-col rounded-[24px] bg-cream shadow-[0_18px_50px_rgba(60,47,38,0.28)] border border-ink/10 max-h-[calc(100dvh-20px)] overflow-hidden",
               SIZES[size],
               className,
             )}

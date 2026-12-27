@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useFocusTrap } from "../../hooks/useFocusTrap";
+import { isTopTrap, useFocusTrap } from "../../hooks/useFocusTrap";
 import { useCollectionStore } from "../../stores/useCollectionStore";
 import { useRoomStore } from "../../stores/useRoomStore";
 import type { RoomSlot } from "../../types";
@@ -23,6 +23,18 @@ export function RoomOverlay({ open, onClose }: { open: boolean; onClose: () => v
     void useRoomStore.getState().load();
     void useCollectionStore.getState().load();
   }, [open]);
+
+  // Esc 退出布置房间；收藏品选择弹窗在最上层时，Esc 交给弹窗自己关闭
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (pickerSlot !== null || !isTopTrap(trapRef.current)) return;
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, pickerSlot, onClose, trapRef]);
 
   const placed = useMemo<PlacedRoomEntry[]>(() => {
     const templateMap = new Map(templates.map((t) => [t.id, t]));
@@ -53,6 +65,7 @@ export function RoomOverlay({ open, onClose }: { open: boolean; onClose: () => v
         </div>
         <button type="button" className="room-overlay-close" onClick={onClose} aria-label="关闭布置房间">
           <X size={18} aria-hidden />
+          <span>退出布置</span>
         </button>
       </div>
       <div className="room-overlay-stage">
