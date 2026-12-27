@@ -39,18 +39,16 @@ export interface AvatarColorDef {
   hex: string;
 }
 
+/**
+ * 换装清单只保留美术版部件（art_*）。旧 Q 版 SVG 部件（短发/波波头/白T恤/针织衫/睡衣等）
+ * 已从界面与掉落池移除；SVG 绘制分支仅作为历史存档的兜底兼容保留。
+ */
 export const HAIR_STYLES: AvatarPartDef[] = [
   { id: "art_hair_1", name: "花饰麻花辫" },
   { id: "art_hair_2", name: "栗棕卷发" },
   { id: "art_hair_3", name: "粉樱波波" },
   { id: "art_hair_4", name: "森系双马尾" },
   { id: "art_hair_5", name: "星紫侧马尾" },
-  { id: "hair_short", name: "短发" },
-  { id: "hair_bob", name: "波波头" },
-  { id: "hair_tails", name: "双马尾" },
-  { id: "hair_pony", name: "高马尾" },
-  { id: "hair_curly", name: "卷发" },
-  { id: "hair_bun", name: "丸子头" },
 ];
 
 export const HAIR_COLORS: AvatarColorDef[] = [
@@ -83,9 +81,6 @@ export const FACES: AvatarPartDef[] = [
   { id: "art_face_3", name: "粉眸" },
   { id: "art_face_4", name: "困困眼" },
   { id: "art_face_5", name: "甜笑" },
-  { id: "face_round", name: "圆圆眼" },
-  { id: "face_sleepy", name: "困困" },
-  { id: "face_star", name: "星星眼" },
 ];
 
 /** 美术版完整脸部立绘（与美术版发型组合时使用 looks 合照）。 */
@@ -112,12 +107,6 @@ export const OUTFITS: AvatarPartDef[] = [
   { id: "art_outfit_3", name: "猫爪斗篷" },
   { id: "art_outfit_4", name: "黑白洛丽塔" },
   { id: "art_outfit_5", name: "雏菊工装" },
-  { id: "outfit_tee", name: "白T恤" },
-  { id: "outfit_sweater", name: "针织衫" },
-  { id: "outfit_pajama", name: "睡衣" },
-  { id: "outfit_hoodie", name: "连帽卫衣" },
-  { id: "outfit_uniform", name: "学院制服" },
-  { id: "outfit_cloak", name: "魔法披风" },
 ];
 
 /** 美术版衣服缩略图（与美术版脸、发型组成三件套合照）。 */

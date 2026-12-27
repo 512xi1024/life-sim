@@ -3,6 +3,7 @@ import { FACES, HAIR_STYLES, OUTFITS } from "../assets/avatarArt";
 import { SETTING_KEYS, userRepo } from "../infra/repositories/userRepo";
 import {
   BASE_UNLOCKS,
+  LEGACY_WARDROBE_DROP_IDS,
   WARDROBE_DROPS,
   WARDROBE_DROP_CHANCE,
   isPartUnlocked,
@@ -26,12 +27,12 @@ describe("wardrobeService：完成任务掉落换装部件", () => {
   it("pickDrop：概率未触发时返回 null", () => {
     expect(pickDrop([], 0.9, 0.5)).toBeNull();
     expect(pickDrop([], 0.34, 0)?.id).toBe(WARDROBE_DROPS[0].id);
-    expect(pickDrop([], 0.349, 0.5)?.id).toBe(WARDROBE_DROPS[5].id);
+    expect(pickDrop([], 0.349, 0.5)?.id).toBe(WARDROBE_DROPS[Math.floor(WARDROBE_DROPS.length / 2)].id);
   });
 
   it("pickDrop：日常掉落允许重复，已拥有的部件也可能再次摇中", () => {
     const allIds = WARDROBE_DROPS.map((d) => d.id);
-    expect(pickDrop(allIds, 0.1, 0.5)?.id).toBe(WARDROBE_DROPS[5].id);
+    expect(pickDrop(allIds, 0.1, 0.5)?.id).toBe(WARDROBE_DROPS[Math.floor(WARDROBE_DROPS.length / 2)].id);
     expect(pickDrop(allIds, 0.1, 0.5)?.duplicate).toBe(true);
     const partial = allIds.slice(0, 1);
     const duplicate = pickDrop(partial, 0.1, 0);
@@ -91,12 +92,22 @@ describe("wardrobeService：完成任务掉落换装部件", () => {
   });
 
   it("isPartUnlocked：基础部件恒可用；掉落部件需拥有；未知部件默认解锁", () => {
-    expect(isPartUnlocked("hairStyle", "hair_short", [])).toBe(true);
+    expect(isPartUnlocked("hairStyle", "art_hair_1", [])).toBe(true);
     expect(isPartUnlocked("face", "art_face_1", [])).toBe(true);
-    expect(isPartUnlocked("outfit", "outfit_tee", [])).toBe(true);
-    expect(isPartUnlocked("hairStyle", "hair_tails", [])).toBe(false);
-    expect(isPartUnlocked("hairStyle", "hair_tails", ["w_hair_tails"])).toBe(true);
+    expect(isPartUnlocked("outfit", "art_outfit_1", [])).toBe(true);
+    expect(isPartUnlocked("hairStyle", "art_hair_2", [])).toBe(false);
+    expect(isPartUnlocked("hairStyle", "art_hair_2", ["w_art_hair_2"])).toBe(true);
     expect(isPartUnlocked("hairStyle", "hair_not_in_pool", [])).toBe(true);
+  });
+
+  it("换装清单只含美术版部件，旧 Q 版部件与掉落已移除", () => {
+    for (const part of [...HAIR_STYLES, ...FACES, ...OUTFITS]) {
+      expect(part.id.startsWith("art_"), part.id).toBe(true);
+    }
+    for (const legacyId of LEGACY_WARDROBE_DROP_IDS) {
+      expect(WARDROBE_DROPS.some((drop) => drop.id === legacyId), legacyId).toBe(false);
+    }
+    expect(WARDROBE_DROPS.length).toBe(12);
   });
 
   it("rollDrop：触发时写入 wardrobeOwned 并通知订阅者", async () => {

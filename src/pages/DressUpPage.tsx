@@ -62,6 +62,12 @@ export function DressUpPage() {
 
   const avatarUrl = useMemo(() => renderAvatar(config, 563), [config]);
 
+  // 旧 Q 版掉落 id 可能还留在存档里，只统计当前掉落池内的部件
+  const ownedDropCount = useMemo(
+    () => ownedIds.filter((id) => WARDROBE_DROPS.some((drop) => drop.id === id)).length,
+    [ownedIds],
+  );
+
   const options = useMemo<Option[]>(() => {
     const isLocked = (kind: EquipKind, partId: string) =>
       !isPartUnlocked(kind, partId, ownedIds);
@@ -129,12 +135,12 @@ export function DressUpPage() {
             <h1 className="du-closet-title">我的衣橱</h1>
             <div className="du-progress" aria-label="衣橱收集进度">
               <span className="du-progress-text">
-                衣橱收集 {ownedIds.length} / {WARDROBE_DROPS.length}
+                衣橱收集 {ownedDropCount} / {WARDROBE_DROPS.length}
               </span>
               <div className="du-progress-bar" aria-hidden>
                 <span
                   style={{
-                    width: `${Math.min(100, (ownedIds.length / WARDROBE_DROPS.length) * 100)}%`,
+                    width: `${Math.min(100, (ownedDropCount / WARDROBE_DROPS.length) * 100)}%`,
                   }}
                 />
               </div>

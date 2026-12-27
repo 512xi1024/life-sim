@@ -57,6 +57,12 @@ export function DressUpModal({ open, onClose }: { open: boolean; onClose: () => 
 
   const avatarUrl = useMemo(() => renderAvatar(config, 240), [config]);
 
+  // 旧 Q 版掉落 id 可能还留在存档里，只统计当前掉落池内的部件
+  const ownedDropCount = useMemo(
+    () => ownedIds.filter((id) => WARDROBE_DROPS.some((drop) => drop.id === id)).length,
+    [ownedIds],
+  );
+
   const options: Option[] = useMemo(() => {
     const isLocked = (kind: EquipKind, partId: string) =>
       !isPartUnlocked(kind, partId, ownedIds);
@@ -120,7 +126,7 @@ export function DressUpModal({ open, onClose }: { open: boolean; onClose: () => 
         <div className="dressup-preview paper-texture">
           <img src={avatarUrl} alt="我的伙伴形象" draggable={false} />
           <div className="dressup-progress">
-            衣橱收集 {ownedIds.length}/{WARDROBE_DROPS.length}
+            衣橱收集 {ownedDropCount}/{WARDROBE_DROPS.length}
           </div>
         </div>
 

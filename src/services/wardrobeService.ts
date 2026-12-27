@@ -18,6 +18,20 @@ import {
 /** 换装部件的种类（与 avatarArt.renderPartPreview 的 kind 对齐） */
 export type AvatarPartKind = "hairStyle" | "face" | "outfit";
 
+/** 旧 Q 版 SVG 部件的掉落 id：已随旧部件一起从换装清单移除，仅用于识别存档里的历史掉落 */
+export const LEGACY_WARDROBE_DROP_IDS: string[] = [
+  "w_hair_tails",
+  "w_hair_pony",
+  "w_hair_curly",
+  "w_hair_bun",
+  "w_face_round",
+  "w_face_sleepy",
+  "w_face_star",
+  "w_outfit_hoodie",
+  "w_outfit_uniform",
+  "w_outfit_cloak",
+];
+
 export interface WardrobeDrop {
   /** 掉落物 id（存进 wardrobeOwned） */
   id: string;
@@ -37,25 +51,30 @@ export interface WardrobeDrop {
 /** 任务完成后的掉落概率 */
 export const WARDROBE_DROP_CHANCE = 0.35;
 
-/** 基础部件：不需要掉落，始终可用（hairColor 不在掉落体系里；换装界面已移除发色选项，字段仅作旧 SVG 兼容） */
+/**
+ * 基础部件：不需要掉落，始终可用。三套默认美术版（花饰麻花辫 / 异色瞳 / 麦穗田园装）。
+ * hairColor 不在掉落体系里；换装界面已移除发色选项，字段仅作旧 SVG 兼容。
+ */
 export const BASE_UNLOCKS: Record<AvatarPartKind, string[]> = {
-  hairStyle: ["hair_short", "hair_bob"],
-  face: ["art_face_1", "art_face_2", "art_face_3", "art_face_4", "art_face_5"],
-  outfit: ["outfit_tee", "outfit_sweater"],
+  hairStyle: ["art_hair_1"],
+  face: ["art_face_1"],
+  outfit: ["art_outfit_1"],
 };
 
-/** 可掉落的部件池（10 件） */
+/** 可掉落的部件池（12 件，全部是美术版部件；旧 Q 版部件已移除） */
 export const WARDROBE_DROPS: WardrobeDrop[] = [
-  { id: "w_hair_tails", name: "双马尾", kind: "hairStyle", partId: "hair_tails", rarity: "珍贵", flavor: "跑起来会一甩一甩的，风也是朋友。" },
-  { id: "w_hair_pony", name: "高马尾", kind: "hairStyle", partId: "hair_pony", rarity: "珍贵", flavor: "把精神扎得高高的，去见今天的自己。" },
-  { id: "w_hair_curly", name: "云朵卷", kind: "hairStyle", partId: "hair_curly", rarity: "限定", flavor: "像把一朵云戴在了头上，软着陆。" },
-  { id: "w_hair_bun", name: "丸子头", kind: "hairStyle", partId: "hair_bun", rarity: "珍贵", flavor: "一团团起来的元气，学习也不打扰。" },
-  { id: "w_face_round", name: "圆圆眼", kind: "face", partId: "face_round", rarity: "珍贵", flavor: "对世界保持好奇的第一双眼睛。" },
-  { id: "w_face_sleepy", name: "困困脸", kind: "face", partId: "face_sleepy", rarity: "珍贵", flavor: "眼皮在打架，但任务还没做完呢。" },
-  { id: "w_face_star", name: "星星眼", kind: "face", partId: "face_star", rarity: "限定", flavor: "看到喜欢的事情时，眼睛里有光。" },
-  { id: "w_outfit_hoodie", name: "连帽卫衣", kind: "outfit", partId: "outfit_hoodie", rarity: "珍贵", flavor: "把帽子一戴，专注模式即刻开启。" },
-  { id: "w_outfit_uniform", name: "学院制服", kind: "outfit", partId: "outfit_uniform", rarity: "限定", flavor: "穿上它，今天也是正经学习的一天。" },
-  { id: "w_outfit_cloak", name: "魔法披风", kind: "outfit", partId: "outfit_cloak", rarity: "限定", flavor: "风起的时候，披风替你说：我准备好了。" },
+  { id: "w_art_hair_2", name: "栗棕卷发", kind: "hairStyle", partId: "art_hair_2", rarity: "珍贵", flavor: "软软卷卷，像把午后的阳光揉进了发梢。" },
+  { id: "w_art_hair_3", name: "粉樱波波", kind: "hairStyle", partId: "art_hair_3", rarity: "珍贵", flavor: "粉粉的一刀，把春天剪成刚刚好的长度。" },
+  { id: "w_art_hair_4", name: "森系双马尾", kind: "hairStyle", partId: "art_hair_4", rarity: "珍贵", flavor: "两束小辫子一甩，连风都跟着跑起来。" },
+  { id: "w_art_hair_5", name: "星紫侧马尾", kind: "hairStyle", partId: "art_hair_5", rarity: "珍贵", flavor: "把一小片星空束在耳后，走路也会发光。" },
+  { id: "w_art_face_2", name: "绿眸", kind: "face", partId: "art_face_2", rarity: "珍贵", flavor: "望一眼春天，眼睛就染上了新叶的颜色。" },
+  { id: "w_art_face_3", name: "粉眸", kind: "face", partId: "art_face_3", rarity: "限定", flavor: "看什么都带着一点草莓色的好心情。" },
+  { id: "w_art_face_4", name: "困困眼", kind: "face", partId: "art_face_4", rarity: "珍贵", flavor: "雾气蒙蒙的眼睛，写着「再睡五分钟」。" },
+  { id: "w_art_face_5", name: "甜笑", kind: "face", partId: "art_face_5", rarity: "限定", flavor: "笑起来的时候，空气里也会冒出小甜泡。" },
+  { id: "w_art_outfit_2", name: "小青蛙背带", kind: "outfit", partId: "art_outfit_2", rarity: "珍贵", flavor: "呱——背带里兜着一整个夏天。" },
+  { id: "w_art_outfit_3", name: "猫爪斗篷", kind: "outfit", partId: "art_outfit_3", rarity: "限定", flavor: "披上以后，连伸懒腰都像猫咪一样。" },
+  { id: "w_art_outfit_4", name: "黑白洛丽塔", kind: "outfit", partId: "art_outfit_4", rarity: "珍贵", flavor: "裙摆一旋，把日子过成一首优雅的小诗。" },
+  { id: "w_art_outfit_5", name: "雏菊工装", kind: "outfit", partId: "art_outfit_5", rarity: "限定", flavor: "口袋里塞满雏菊，干活也有花香陪着。" },
 ];
 
 /**
