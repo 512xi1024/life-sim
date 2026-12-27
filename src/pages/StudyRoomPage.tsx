@@ -71,7 +71,7 @@ const ROOM_VISUALS: Record<string, { image: string; bg: string; tags: string[]; 
   library: {
     image: "/ui/study-library.webp",
     bg: "#e0eeda",
-    tags: ["深度专注", "翻书声"],
+    tags: ["深度专注", "书桌写字"],
     focus: 91,
   },
 };
@@ -216,7 +216,7 @@ interface SceneChipsProps {
   onChange: (scene: AmbientScene) => void;
 }
 
-/** 白噪音场景选择（CC0 真实录音：细雨 / 鸟鸣 / 翻书 / 炉火 / 溪水） */
+/** 白噪音场景选择（CC0 真实录音：细雨 / 鸟鸣 / 写字 / 炉火 / 溪水） */
 function SceneChips({ value, onChange }: SceneChipsProps) {
   return (
     <div className="st-scene-chips" role="radiogroup" aria-label="白噪音场景">

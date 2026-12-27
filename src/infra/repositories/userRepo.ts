@@ -6,7 +6,7 @@ export const SETTING_KEYS = {
   initialized: "initialized",
   reduceMotion: "reduceMotion",
   soundEnabled: "soundEnabled",
-  /** 首页白噪音（CC0 录音：细雨 / 鸟鸣 / 翻书 / 炉火 / 溪水）是否开启（boolean，默认 false） */
+  /** 首页白噪音（CC0 录音：细雨 / 鸟鸣 / 书桌写字 / 炉火 / 溪水）是否开启（boolean，默认 false） */
   ambientEnabled: "ambientEnabled",
   /** AvatarConfig（换装形象：发型/面部/衣服；hairColor 仅作旧 SVG 兼容字段），存 settings 表避免 DB 迁移 */
   avatar: "avatar",

@@ -4,15 +4,17 @@
  * 场景：
  * - rain     窗外细雨：轻雨录音
  * - forest   林间鸟鸣：鸟鸣 + 风过树梢 两层循环
- * - pages    翻书声：安静房间底噪 + 随机翻动的书页录音
+ * - pages    书桌写字：很轻的房间底噪 + 写字声 + 偶尔翻页、喝水后轻放杯子
  * - campfire 炉火小屋：柴火噼啪录音
  * - stream   溪畔微风：溪水 + 微风 两层循环
  *
  * 设计取舍：
- * - 素材放在 public/audio/ambient/（AAC .m4a 48kHz 立体声 96kbps 循环用，翻书声为 mp3），
+ * - 素材放在 public/audio/ambient/（AAC .m4a 48kHz 立体声 96kbps），
  *   全部是 CC0 公有领域录音，来源见 public/audio/ambient/CREDITS.md。
  * - 首次播放时才 fetch + decodeAudioData；用 Web Audio 循环层叠 + 场景淡入淡出。
  *   某个层加载失败时只丢那一层；全部失败（离线/解码失败）时退回一层很轻的合成底噪，不打断计时。
+ * - 书桌场景的三组一次性音效各自独立排程：写字声放完再隔几秒接着写（避免长录音互相叠在一起），
+ *   翻页、喝水（随后放杯）按各自的随机间隔偶尔出现，不会挤在同一时刻。
  * - 浏览器要求用户手势后才能发声：首次需要点击/按键时自动解锁 AudioContext。
  * - 白噪音与操作音效（soundService）互相独立，可分别开关。
  * - 页面隐藏时暂停并停止排程，回到页面后继续，避免切走标签后还在响。
@@ -35,7 +37,7 @@ export interface AmbientSceneDef {
 export const AMBIENT_SCENES: AmbientSceneDef[] = [
   { id: "rain", label: "窗外细雨", hint: "细雨轻敲窗台，适合安静专注", emoji: "🌧" },
   { id: "forest", label: "林间鸟鸣", hint: "风过树梢，鸟声远远近近", emoji: "🌿" },
-  { id: "pages", label: "翻书声", hint: "安静阅览室，偶尔翻动书页", emoji: "📖" },
+  { id: "pages", label: "书桌写字", hint: "笔尖沙沙写字，偶尔翻页、抿一口水", emoji: "✍️" },
   { id: "campfire", label: "炉火小屋", hint: "柴火轻轻噼啪，像坐在壁炉边", emoji: "🔥" },
   { id: "stream", label: "溪畔微风", hint: "溪水缓缓流过，微风拂过草岸", emoji: "💧" },
 ];
@@ -52,18 +54,37 @@ interface LoopLayerDef {
   pan?: number;
 }
 
+/** 一组随机触发的短音效；播放后可以延迟再跟一组 followUp（例：喝一口水 → 把杯子轻放回桌面） */
 interface OneShotDef {
+  /** 分组名，只用于识别与调试 */
+  id: string;
   files: string[];
-  /** 与 files 一一对应的增益（用于把响度不同的两个录音拉齐） */
+  /** 与 files 一一对应的增益（用于把响度不同的录音拉齐） */
   gains: number[];
+  /** 两次触发之间的随机间隔（毫秒） */
   minDelayMs: number;
   maxDelayMs: number;
+  /** 首次触发前的随机等待；不填时沿用 minDelayMs~maxDelayMs */
+  initialMinDelayMs?: number;
+  initialMaxDelayMs?: number;
+  /** true 时在上一次录音播完后再等间隔（写字这类长录音用，避免首尾叠在一起） */
+  afterEnd?: boolean;
+  /** 声像随机范围 ±panRange；默认 0.35 */
+  panRange?: number;
+  /** 播放后延迟一段时间再触发的音效组 */
+  followUp?: {
+    files: string[];
+    gains: number[];
+    minDelayMs: number;
+    maxDelayMs: number;
+    panRange?: number;
+  };
 }
 
 interface SceneRecipe {
   layers: LoopLayerDef[];
-  /** 随机触发的短音效（如翻书声） */
-  oneShots?: OneShotDef;
+  /** 随机触发的短音效分组（如写字、翻页、喝水） */
+  oneShots?: OneShotDef[];
 }
 
 /**
@@ -81,13 +102,51 @@ const SCENE_RECIPES: Record<AmbientScene, SceneRecipe> = {
     ],
   },
   pages: {
-    layers: [{ file: "library-room.m4a", gain: 0.2 }],
-    oneShots: {
-      files: ["page-turn-1.mp3", "page-turn-2.mp3"],
-      gains: [0.9, 0.8],
-      minDelayMs: 3600,
-      maxDelayMs: 7800,
-    },
+    // 书桌场景：底噪压得很低，写字声是主角；翻页、喝水各自偶尔出现
+    layers: [{ file: "library-room.m4a", gain: 0.1 }],
+    oneShots: [
+      {
+        // 写字声：三遍不同笔触的录音轮换，放完再隔 5~12 秒接着写
+        id: "writing",
+        files: ["write-1.m4a", "write-2.m4a", "write-3.m4a"],
+        gains: [0.62, 0.62, 0.62],
+        minDelayMs: 5000,
+        maxDelayMs: 12000,
+        initialMinDelayMs: 600,
+        initialMaxDelayMs: 1800,
+        afterEnd: true,
+        panRange: 0.1,
+      },
+      {
+        // 翻页：22~58 秒翻一次，偶尔连着翻两下
+        id: "page-turn",
+        files: ["page-1.m4a", "page-2.m4a", "page-3.m4a", "page-4.m4a"],
+        gains: [0.83, 0.39, 0.55, 0.63],
+        minDelayMs: 22000,
+        maxDelayMs: 58000,
+        initialMinDelayMs: 9000,
+        initialMaxDelayMs: 24000,
+        panRange: 0.25,
+      },
+      {
+        // 喝一口水，过 0.7~1.8 秒把杯子轻轻放回桌面
+        id: "sip",
+        files: ["sip-1.m4a", "sip-2.m4a", "sip-3.m4a"],
+        gains: [0.71, 0.64, 0.68],
+        minDelayMs: 75000,
+        maxDelayMs: 170000,
+        initialMinDelayMs: 45000,
+        initialMaxDelayMs: 90000,
+        panRange: 0.2,
+        followUp: {
+          files: ["cup-1.m4a", "cup-2.m4a"],
+          gains: [0.55, 0.28],
+          minDelayMs: 700,
+          maxDelayMs: 1800,
+          panRange: 0.2,
+        },
+      },
+    ],
   },
   campfire: {
     layers: [{ file: "campfire.m4a", gain: 0.58 }],
@@ -192,12 +251,37 @@ function stopSafely(...sources: AudioScheduledSourceNode[]): void {
   }
 }
 
+interface ShotBuffer {
+  buffer: AudioBuffer;
+  gain: number;
+}
+
+interface ShotGroup {
+  def: OneShotDef;
+  shots: ShotBuffer[];
+  followUp: ShotBuffer[] | null;
+  lastIndex: number;
+  lastFollowUpIndex: number;
+}
+
 interface ActiveScene {
   token: number;
   gain: GainNode;
   disposers: (() => void)[];
-  oneShots: { buffer: AudioBuffer; gain: number }[] | null;
-  oneShotDef: OneShotDef | null;
+  /** 已加载完成的短音效分组；场景没有 oneShots 时为 null */
+  groups: ShotGroup[] | null;
+}
+
+function randomBetween(min: number, max: number): number {
+  if (max <= min) return min;
+  return min + Math.random() * (max - min);
+}
+
+function loadShotBuffer(ctx: AudioContext, file: string, gain: number): Promise<ShotBuffer | null> {
+  return loadBuffer(ctx, file).then(
+    (buffer) => ({ buffer, gain }),
+    () => null,
+  );
 }
 
 class AmbientService {
@@ -267,8 +351,14 @@ class AmbientService {
 
     const handleStateChange = () => {
       if (!this.desired || this.ctx !== ctx) return;
-      if (ctx.state === "running" && !document.hidden) this.beginScheduling();
-      if (ctx.state === "suspended" && !document.hidden) this.bindGestureUnlock();
+      if (ctx.state === "running" && !document.hidden) {
+        this.beginScheduling();
+      } else if (ctx.state === "suspended" && !document.hidden) {
+        // 被系统挂起时先停掉已排好的音效，恢复后从新一轮排程开始
+        this.clearTimers();
+        this.scheduled = false;
+        this.bindGestureUnlock();
+      }
     };
     ctx.onstatechange = handleStateChange;
 
@@ -358,8 +448,7 @@ class AmbientService {
       token,
       gain: sceneGain,
       disposers: [],
-      oneShots: null,
-      oneShotDef: null,
+      groups: null,
     };
     this.active = entry;
 
@@ -370,12 +459,21 @@ class AmbientService {
         () => null,
       ),
     );
-    const shotDef = recipe.oneShots ?? null;
-    const shotJob = shotDef
-      ? Promise.all(shotDef.files.map((file) => loadBuffer(ctx, file).catch(() => null)))
-      : Promise.resolve(null);
+    const shotDefs = recipe.oneShots ?? [];
+    // 一次性音效：先按 files 顺序加载，followUp 的文件排在后面，便于切分
+    const shotJobs = shotDefs.map((def) => {
+      const followUp = def.followUp;
+      return Promise.all([
+        ...def.files.map((file, index) => loadShotBuffer(ctx, file, def.gains[index] ?? def.gains[0] ?? 0.8)),
+        ...(followUp
+          ? followUp.files.map((file, index) =>
+              loadShotBuffer(ctx, file, followUp.gains[index] ?? followUp.gains[0] ?? 0.8),
+            )
+          : []),
+      ]);
+    });
 
-    void Promise.all([Promise.all(layerJobs), shotJob]).then(([loadedLayers, shotBuffers]) => {
+    void Promise.all([Promise.all(layerJobs), Promise.all(shotJobs)]).then(([loadedLayers, loadedShots]) => {
       if (this.buildToken !== token || this.ctx !== ctx || this.active !== entry || !this.desired) return;
 
       const layers = loadedLayers.filter(
@@ -388,16 +486,24 @@ class AmbientService {
         for (const { layer, buffer } of layers) this.startLoopLayer(ctx, entry, layer, buffer);
       }
 
-      if (shotDef && shotBuffers) {
-        const shots: { buffer: AudioBuffer; gain: number }[] = [];
-        shotBuffers.forEach((buffer, index) => {
-          if (buffer) shots.push({ buffer, gain: shotDef.gains[index] ?? shotDef.gains[0] ?? 0.8 });
+      const groups: ShotGroup[] = [];
+      shotDefs.forEach((def, groupIndex) => {
+        const loaded = loadedShots[groupIndex] ?? [];
+        const shots = loaded
+          .slice(0, def.files.length)
+          .filter((shot): shot is ShotBuffer => shot !== null);
+        if (shots.length === 0) return;
+        const followUpLoaded = def.followUp ? loaded.slice(def.files.length) : [];
+        const followUp = followUpLoaded.filter((shot): shot is ShotBuffer => shot !== null);
+        groups.push({
+          def,
+          shots,
+          followUp: def.followUp && followUp.length > 0 ? followUp : null,
+          lastIndex: -1,
+          lastFollowUpIndex: -1,
         });
-        if (shots.length > 0) {
-          entry.oneShots = shots;
-          entry.oneShotDef = shotDef;
-        }
-      }
+      });
+      if (groups.length > 0) entry.groups = groups;
 
       const now = ctx.currentTime;
       try {
@@ -506,8 +612,7 @@ class AmbientService {
       }
     }
     entry.disposers = [];
-    entry.oneShots = null;
-    entry.oneShotDef = null;
+    entry.groups = null;
     disconnectSafely(entry.gain);
   }
 
@@ -516,37 +621,84 @@ class AmbientService {
     const ctx = this.ctx;
     const entry = this.active;
     if (!ctx || !entry || ctx.state !== "running" || document.hidden) return;
-    if (entry.token !== this.buildToken || !entry.oneShotDef || !entry.oneShots) return;
+    if (entry.token !== this.buildToken || !entry.groups || entry.groups.length === 0) return;
     this.scheduled = true;
-    const def = entry.oneShotDef;
-    this.scheduleOneShot(Math.round(def.minDelayMs + Math.random() * (def.maxDelayMs - def.minDelayMs)));
+    for (const group of entry.groups) {
+      const def = group.def;
+      const delay = randomBetween(
+        def.initialMinDelayMs ?? def.minDelayMs,
+        def.initialMaxDelayMs ?? def.maxDelayMs,
+      );
+      this.scheduleGroup(group, delay);
+    }
   }
 
-  private scheduleOneShot(delayMs: number): void {
+  /** 为某一组短音效安排下一次触发；afterEnd 的组（写字声）等录音播完再计间隔 */
+  private scheduleGroup(group: ShotGroup, delayMs: number): void {
     this.addTimer(() => {
-      this.playOneShot();
-      const def = this.active?.oneShotDef;
-      if (def) this.scheduleOneShot(Math.round(def.minDelayMs + Math.random() * (def.maxDelayMs - def.minDelayMs)));
-    }, delayMs);
+      const played = this.playShotGroup(group);
+      if (!played) return;
+      const def = group.def;
+      const gap = randomBetween(def.minDelayMs, def.maxDelayMs);
+      this.scheduleGroup(group, def.afterEnd ? played.durationMs + gap : gap);
+    }, Math.max(0, Math.round(delayMs)));
   }
 
-  private playOneShot(): void {
+  /** 播放某组里随机一条录音；若该组带 followUp，再延迟播放（例：喝水后放杯） */
+  private playShotGroup(group: ShotGroup): { durationMs: number } | null {
     const ctx = this.ctx;
     const entry = this.active;
-    if (!ctx || !entry || !entry.oneShots || entry.oneShots.length === 0) return;
-    const shot = entry.oneShots[Math.floor(Math.random() * entry.oneShots.length)];
-    const start = ctx.currentTime + 0.04;
+    if (!ctx || !entry || !entry.groups || !entry.groups.includes(group) || group.shots.length === 0) {
+      return null;
+    }
+    const picked = this.pickShot(group.shots, group.lastIndex);
+    group.lastIndex = picked.index;
+    const played = this.playShot(ctx, entry, picked.shot, group.def.panRange);
+    if (!played) return null;
+
+    const followUp = group.def.followUp;
+    if (followUp && group.followUp && group.followUp.length > 0) {
+      const delay = randomBetween(followUp.minDelayMs, followUp.maxDelayMs);
+      this.addTimer(
+        () => {
+          const following = this.pickShot(group.followUp!, group.lastFollowUpIndex);
+          group.lastFollowUpIndex = following.index;
+          this.playShot(ctx, entry, following.shot, followUp.panRange);
+        },
+        Math.max(0, Math.round(delay)),
+      );
+    }
+    return played;
+  }
+
+  /** 随机取一条录音，条目多于一条时避免与上一次重复 */
+  private pickShot(shots: ShotBuffer[], lastIndex: number): { shot: ShotBuffer; index: number } {
+    let index = Math.floor(Math.random() * shots.length);
+    if (shots.length > 1 && index === lastIndex) {
+      index = (index + 1 + Math.floor(Math.random() * (shots.length - 1))) % shots.length;
+    }
+    return { shot: shots[index], index };
+  }
+
+  private playShot(
+    ctx: AudioContext,
+    entry: ActiveScene,
+    shot: ShotBuffer,
+    panRange = 0.35,
+  ): { durationMs: number } | null {
     try {
+      const start = ctx.currentTime + 0.04;
       const source = ctx.createBufferSource();
       source.buffer = shot.buffer;
-      source.playbackRate.value = 0.94 + Math.random() * 0.12;
+      const rate = 0.94 + Math.random() * 0.12;
+      source.playbackRate.value = rate;
       const gain = ctx.createGain();
       gain.gain.value = shot.gain * (0.85 + Math.random() * 0.3);
       source.connect(gain);
       let panner: StereoPannerNode | null = null;
       if (typeof ctx.createStereoPanner === "function") {
         panner = ctx.createStereoPanner();
-        panner.pan.value = Math.random() * 0.7 - 0.35;
+        panner.pan.value = panRange > 0 ? (Math.random() * 2 - 1) * Math.min(1, panRange) : 0;
         gain.connect(panner);
         panner.connect(entry.gain);
       } else {
@@ -554,8 +706,9 @@ class AmbientService {
       }
       source.onended = () => disconnectSafely(source, gain, panner);
       source.start(start);
+      return { durationMs: (shot.buffer.duration / rate) * 1000 };
     } catch {
-      // 单次翻书失败不影响后续排程
+      return null;
     }
   }
 

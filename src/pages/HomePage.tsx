@@ -567,7 +567,7 @@ export function HomePage() {
               >
                 <span className="hh-sound-row-text">
                   <strong>白噪音</strong>
-                  <small>细雨 · 鸟鸣 · 翻书 · 炉火 · 溪水</small>
+                  <small>细雨 · 鸟鸣 · 写字 · 炉火 · 溪水</small>
                 </span>
                 <span className={`hh-switch${ambientEnabled ? " is-on" : ""}`} aria-hidden>
                   <span />

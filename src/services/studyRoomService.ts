@@ -42,7 +42,7 @@ export const STUDY_ROOMS: StudyRoomDef[] = [
   {
     id: "library",
     name: "图书馆静音区",
-    description: "无声区，翻书声是唯一的 BGM。",
+    description: "无声区，只有笔尖沙沙和偶尔的翻书声。",
     accent: "#6C7864",
     bots: [
       { name: "小满", emoji: "🌻", color: "#D8A68B" },
