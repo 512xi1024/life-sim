@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
-import { LoaderCircle, Plus, Sparkles, X } from "lucide-react";
+import { LoaderCircle, Plus, Sparkles, UserRound, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { HAIR_STYLES, renderAvatar } from "../assets/avatarArt";
+import { FileImage } from "../components/common/FileImage";
 import { MomentFormModal } from "../components/moments/MomentFormModal";
 import { JournalOverlay } from "../components/room/JournalOverlay";
 import { NotebookOverlay } from "../components/room/NotebookOverlay";
@@ -14,10 +14,8 @@ import { normalizeDragOrder, useDragSort } from "../hooks/useDragSort";
 import { SETTING_KEYS, userRepo } from "../infra/repositories/userRepo";
 import { ambient } from "../services/ambientService";
 import { sound } from "../services/soundService";
-import { useAvatarStore } from "../stores/useAvatarStore";
 import { useCollectionStore } from "../stores/useCollectionStore";
 import { useMomentStore } from "../stores/useMomentStore";
-import { usePresenceStore } from "../stores/usePresenceStore";
 import { useProjectStore } from "../stores/useProjectStore";
 import { useTaskStore } from "../stores/useTaskStore";
 import { toast } from "../stores/useUIStore";
@@ -93,7 +91,7 @@ function levelFromStats(
 /**
  * 首页 游戏 HUD（按用户参考图重做）：
  * 全屏女巫小屋场景；左侧锈橙色异形月牙色块 + 灰色条状菜单（点击「今日任务」向右展开小窗口）；
- * 右上小魔女问候 + 励志话语（个人主页入口）；左下伙伴/声音/设置 icon；右下布置房间/记录此刻 icon。
+ * 右上小魔女问候 + 励志话语（个人主页入口，头像跟随个人主页设置）；左下打扮/声音/设置 icon；右下布置房间/记录此刻 icon。
  */
 export function HomePage() {
   const navigate = useNavigate();
@@ -118,15 +116,7 @@ export function HomePage() {
   const stats = useUserStore((s) => s.stats);
   const soundEnabled = useUserStore((s) => s.soundEnabled);
   const ambientEnabled = useUserStore((s) => s.ambientEnabled);
-  const avatarConfig = useAvatarStore((s) => s.config);
-  const petEnabled = usePresenceStore((s) => s.enabled);
-
   const today = todayKey();
-  const avatarUrl = useMemo(() => renderAvatar(avatarConfig, 320), [avatarConfig]);
-  const hairstyleName = useMemo(
-    () => HAIR_STYLES.find((h) => h.id === avatarConfig.hairStyle)?.name ?? "伙伴",
-    [avatarConfig.hairStyle],
-  );
 
   useEffect(() => {
     void useCollectionStore.getState().load();
@@ -386,8 +376,16 @@ export function HomePage() {
           </span>
           <span className="hh-profile-quote">「{encouragement}」</span>
         </span>
-        <span className="hh-profile-avatar">
-          <img src={avatarUrl} alt="" draggable={false} />
+        <span className="hh-profile-avatar" aria-hidden>
+          {profile?.avatarFileId ? (
+            <FileImage
+              fileId={profile.avatarFileId}
+              alt={profile.nickname ? `${profile.nickname}的头像` : "个人头像"}
+              className="h-full w-full"
+            />
+          ) : (
+            <UserRound size={22} aria-hidden />
+          )}
         </span>
       </motion.button>
 
@@ -526,17 +524,17 @@ export function HomePage() {
         <div className="hh-quest-backdrop" aria-hidden onClick={() => setQuestOpen(false)} />
       )}
 
-      {/* 左下 icon：伙伴 / 声音 / 设置 */}
+      {/* 左下 icon：打扮 / 声音 / 设置 */}
       <div className="hh-corner-left">
         <motion.button
           type="button"
-          className="hh-corner-btn hh-corner-partner"
+          className="hh-corner-btn is-icon"
           whileTap={{ scale: 0.9 }}
           onClick={() => go("/dressup")}
-          aria-label={`你的伙伴（${hairstyleName}），${petEnabled ? "桌面宠物陪伴中" : "点击去打扮"}`}
-          title={`你的伙伴 · ${hairstyleName} · 去打扮`}
+          aria-label="打扮伙伴"
+          title="打扮伙伴"
         >
-          <img src={avatarUrl} alt="" draggable={false} />
+          <img src="/ui/home/icon-dressup.svg" alt="" draggable={false} />
         </motion.button>
 
         <div className="hh-sound-wrap" ref={soundWrapRef}>
