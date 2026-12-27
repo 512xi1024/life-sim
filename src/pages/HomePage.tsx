@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { LoaderCircle, Plus, Sparkles } from "lucide-react";
+import { LoaderCircle, Plus, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { HAIR_STYLES, renderAvatar } from "../assets/avatarArt";
@@ -106,6 +106,7 @@ export function HomePage() {
   const [menuOrder, setMenuOrder] = useState<string[]>(DEFAULT_MENU_ORDER);
   const soundWrapRef = useRef<HTMLDivElement>(null);
   const questWrapRef = useRef<HTMLDivElement>(null);
+  const toggleLockRef = useRef(0);
 
   const owned = useCollectionStore((s) => s.owned);
   const templates = useCollectionStore((s) => s.templates);
@@ -211,7 +212,10 @@ export function HomePage() {
   };
 
   const handleToggleTask = async (task: Task) => {
-    if (busyTaskId) return;
+    // 防连点：任务状态切换过程未结束，或距离上一次点击不足 450ms 时忽略第二次点击
+    const now = Date.now();
+    if (busyTaskId || now - toggleLockRef.current < 450) return;
+    toggleLockRef.current = now;
     setBusyTaskId(task.id);
     try {
       if (task.status === "completed") {
@@ -351,8 +355,15 @@ export function HomePage() {
   return (
     <div className="hh-home">
       <div className="hh-backdrop" aria-hidden>
-        <img src="/ui/home/bg.webp" alt="" draggable={false} />
+        <img src="/ui/home/bg-cottage.webp" alt="" draggable={false} />
       </div>
+      <img
+        className="hh-hero-character"
+        src="/ui/home/hero-girl-a93cc1e7.webp"
+        alt=""
+        draggable={false}
+        aria-hidden
+      />
       <p className="hh-sr-only" role="status" aria-live="polite" aria-atomic="true">
         {dragSort.liveMessage}
       </p>
@@ -434,8 +445,18 @@ export function HomePage() {
                 >
                   <div className="hh-quests-head">
                     <span className="hh-quests-title">今日任务</span>
-                    <span className="hh-quests-count">
-                      {doneToday.length} / {todayTasks.length}
+                    <span className="hh-quests-right">
+                      <span className="hh-quests-count">
+                        {doneToday.length} / {todayTasks.length}
+                      </span>
+                      <button
+                        type="button"
+                        className="hh-quest-close"
+                        onClick={() => setQuestOpen(false)}
+                        aria-label="关闭今日任务"
+                      >
+                        <X size={15} aria-hidden />
+                      </button>
                     </span>
                   </div>
                   <div className="hh-quests-bar" aria-hidden>
@@ -500,6 +521,10 @@ export function HomePage() {
           ))}
         </div>
       </nav>
+
+      {questOpen && (
+        <div className="hh-quest-backdrop" aria-hidden onClick={() => setQuestOpen(false)} />
+      )}
 
       {/* 左下 icon：伙伴 / 声音 / 设置 */}
       <div className="hh-corner-left">

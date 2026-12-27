@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, Fragment, Suspense, lazy, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { renderAvatar } from "./assets/avatarArt";
 import { AppLayout } from "./components/layout/AppLayout";
@@ -38,8 +38,13 @@ const StudyRoomPage = lazy(() => import("./pages/StudyRoomPage").then((m) => ({ 
 /** 3D 房间实验页：懒加载，three.js 不进主包 */
 const Room3DLab = lazy(() => import("./pages/lab/Room3DLab"));
 
-class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
-  state: { error: Error | null } = { error: null };
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null; attempt: number }
+> {
+  state: { error: Error | null; attempt: number } = { error: null, attempt: 0 };
+  private autoRetryTimer: number | null = null;
+  private autoRetried = false;
 
   static getDerivedStateFromError(error: Error): { error: Error } {
     return { error };
@@ -47,10 +52,27 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error("LIFE / SIM 页面渲染出错：", error, info);
+    // 这类 DOM 时序错误大多是一次性的：自动重挂一次组件树，成功后用户完全无感
+    if (this.autoRetried) return;
+    this.autoRetried = true;
+    this.autoRetryTimer = window.setTimeout(() => {
+      this.autoRetryTimer = null;
+      this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
+    }, 350);
   }
 
+  componentWillUnmount(): void {
+    if (this.autoRetryTimer !== null) window.clearTimeout(this.autoRetryTimer);
+  }
+
+  private handleRetry = (): void => {
+    this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
+  };
+
   render(): ReactNode {
-    if (!this.state.error) return this.props.children;
+    if (!this.state.error) {
+      return <Fragment key={this.state.attempt}>{this.props.children}</Fragment>;
+    }
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-paper p-4">
         <div className="card card-pad w-full max-w-[420px] text-center">
@@ -58,16 +80,23 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
           <p className="mt-2 break-words text-[13px] leading-relaxed text-ink-soft">
             {this.state.error.message || "发生了未知错误"}
           </p>
-          <p className="mt-1.5 text-[12px] text-ink-faint">你的本地数据没有丢失，可以重新载入应用继续使用。</p>
-          <button
-            type="button"
-            className="btn btn-primary mt-4"
-            onClick={() => {
-              window.location.href = "/";
-            }}
-          >
-            重新载入应用
-          </button>
+          <p className="mt-1.5 text-[12px] text-ink-faint">
+            {this.autoRetried ? "已自动重试一次，仍未恢复。你的本地数据没有丢失，可以重试或重新载入应用继续使用。" : "正在自动重试…"}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" className="btn btn-primary" onClick={this.handleRetry}>
+              重试一下
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                window.location.href = "/";
+              }}
+            >
+              重新载入应用
+            </button>
+          </div>
         </div>
       </div>
     );

@@ -637,3 +637,31 @@ body .scroll-area {
     transition: none;
   }
 }
+
+/* 自习室里隐藏桌面宠物浮层，避免盖住右侧「我的同窗」面板 */
+.app-shell.no-pet-float .pet-widget {
+  display: none;
+}
+
+/* ---------- 旧版/窄屏首页档案卡适配（原版样式表在 home-hud.css，这里只做主题覆盖） ---------- */
+@media (max-width: 900px) {
+  /* 装饰小花挂在档案卡外侧，窄屏会撑出横向滚动并压住文字 */
+  body .hh-profile::after {
+    display: none;
+  }
+
+  body .hh-profile {
+    overflow: hidden;
+  }
+
+  body .hh-profile-text {
+    min-width: 0;
+  }
+
+  body .hh-profile-quote {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+}

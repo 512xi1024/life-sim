@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { useCollectionStore } from "../../stores/useCollectionStore";
 import { useRoomStore } from "../../stores/useRoomStore";
 import type { RoomSlot } from "../../types";
@@ -15,6 +16,7 @@ export function RoomOverlay({ open, onClose }: { open: boolean; onClose: () => v
   const owned = useCollectionStore((s) => s.owned);
   const templates = useCollectionStore((s) => s.templates);
   const [pickerSlot, setPickerSlot] = useState<RoomSlot | null>(null);
+  const trapRef = useFocusTrap<HTMLDivElement>(open);
 
   useEffect(() => {
     if (!open) return;
@@ -43,7 +45,7 @@ export function RoomOverlay({ open, onClose }: { open: boolean; onClose: () => v
   if (!open) return null;
 
   return (
-    <div className="room-overlay" role="dialog" aria-modal="true" aria-label="布置房间">
+    <div ref={trapRef} className="room-overlay" role="dialog" aria-modal="true" aria-label="布置房间">
       <div className="room-overlay-head">
         <div className="room-overlay-headtext">
           <strong>布置房间</strong>

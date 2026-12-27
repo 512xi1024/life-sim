@@ -158,7 +158,12 @@ export const createNoteSchema = z
 export const updateNoteSchema = z
   .object({
     title: optionalText(80),
-    content: z.string().trim().max(10000, { message: "笔记内容不能超过 10000 个字符" }).optional(),
+    content: z
+      .string()
+      .trim()
+      .min(1, "笔记内容不能为空")
+      .max(10000, { message: "笔记内容不能超过 10000 个字符" })
+      .optional(),
   })
   .refine((data) => data.title !== undefined || data.content !== undefined, {
     message: "没有可保存的修改",

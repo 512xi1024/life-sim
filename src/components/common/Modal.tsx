@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { isTopTrap, useFocusTrap } from "../../hooks/useFocusTrap";
 import { cx } from "../../utils/cx";
 
 const SIZES = {
@@ -24,14 +25,16 @@ export interface ModalProps {
 
 /** 通用弹窗：手机横屏下高度自适应（100dvh - 24px），内容区独立滚动 */
 export function Modal({ open, onClose, title, subtitle, children, footer, size = "md", className }: ModalProps) {
+  const dialogRef = useFocusTrap<HTMLDivElement>(open);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && isTopTrap(dialogRef.current)) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, dialogRef]);
 
   if (typeof document === "undefined") return null;
 
@@ -51,6 +54,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
             aria-hidden
           />
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={typeof title === "string" ? title : "弹窗"}

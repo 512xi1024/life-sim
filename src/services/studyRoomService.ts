@@ -69,10 +69,65 @@ export interface CheerEvent {
   id: string;
   name: string;
   emoji: string;
+  /** 附带的鼓励语（没有则显示默认的「送来一颗加油星！」） */
+  text?: string;
+  /** 来源：自己 / AI 伙伴 / 同窗，用于加油墙区分头像与样式 */
+  role?: "self" | "ai" | "friend";
 }
 
 /** 可以发出的应援表情 */
 export const CHEER_EMOJIS = ["👏", "🌟", "💪", "☕", "📚"];
+
+/* ----------------------------- 本轮学习目标 ----------------------------- */
+
+export type StudyTargetKind = "free" | "task" | "project" | "node";
+
+export interface StudyTarget {
+  kind: StudyTargetKind;
+  /** free 为空字符串；task=任务 id；project=项目 id；node=节点 id */
+  id: string;
+  title: string;
+  /** 选择的是长期目标下的节点时，记录它所属的长期目标标题 */
+  parentTitle?: string;
+  /** 选择节点时一并记录所属长期目标 id，便于专注记录溯源 */
+  projectId?: string;
+}
+
+export const FREE_TARGET: StudyTarget = { kind: "free", id: "", title: "自由专注" };
+
+export const STUDY_TARGET_KIND_LABELS: Record<StudyTargetKind, string> = {
+  free: "自由专注",
+  task: "今日任务",
+  project: "长期目标",
+  node: "长期目标 · 小目标",
+};
+
+/** 加油/鼓励语池：AI 伙伴与同窗随机抽取 */
+export const STUDY_CHEER_LINES: string[] = [
+  "你已经坐下来了，这就是最难的一步。",
+  "慢一点也没关系，稳住自己的节奏就好。",
+  "分心了也没关系，回来就好，我在这里陪你。",
+  "这一小段专注，会变成以后的光。",
+  "每一页书，都是通往魔法世界的一级台阶。",
+  "累了就喝口水，伸个懒腰，再继续。",
+  "你不需要一次做对所有事，只要完成眼前这一件。",
+  "安静地努力，也是一种很厉害的魔法。",
+  "熬过这锅魔药，你就会变强一点点。",
+  "你专注的样子，真的很了不起。",
+  "把注意力收回来，这一刻只属于你。",
+  "一步一步来，你已经在路上了。",
+  "完成比完美重要，先写下去再说。",
+  "今天也在认真生活，值得被好好夸一夸。",
+  "我就在旁边，不吵你，需要就看看我。",
+  "别怕慢，怕的是停下；你还在走，就很好。",
+];
+
+/** 从语池里随机抽一句鼓励语；传入自定义语池时优先使用自定义语池 */
+export function pickCheerLine(pool: string[] = STUDY_CHEER_LINES, random: number = Math.random()): string {
+  const source = pool.length > 0 ? pool : STUDY_CHEER_LINES;
+  const index = Math.floor(Math.max(0, Math.min(0.999999, random)) * source.length);
+  return source[index] ?? source[0] ?? "";
+}
 
 /* ------------------------- BroadcastChannel 协议 ------------------------- */
 
@@ -88,7 +143,7 @@ export type StudyMessage =
   | { type: "hello"; peer: { id: string; name: string; emoji: string; color: string; room: string; focusMinutes: number; state: ParticipantState } }
   | { type: "state"; peer: { id: string; room: string; focusMinutes: number; state: ParticipantState } }
   | { type: "bye"; peer: { id: string } }
-  | { type: "cheer"; peer: { id: string; name: string; emoji: string } };
+  | { type: "cheer"; peer: { id: string; name: string; emoji: string; text?: string } };
 
 /* --------------------------- bots 模拟（纯函数） --------------------------- */
 

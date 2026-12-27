@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { isTopTrap, useFocusTrap } from "../../hooks/useFocusTrap";
 
 export interface DrawerProps {
   open: boolean;
@@ -14,14 +15,16 @@ export interface DrawerProps {
 
 /** 侧边抽屉：从右侧滑入，窄屏占满宽度 */
 export function Drawer({ open, onClose, title, subtitle, children, footer }: DrawerProps) {
+  const drawerRef = useFocusTrap<HTMLElement>(open);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && isTopTrap(drawerRef.current)) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, drawerRef]);
 
   if (typeof document === "undefined") return null;
 
@@ -41,6 +44,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer }: Dra
             aria-hidden
           />
           <motion.aside
+            ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-label={typeof title === "string" ? title : "侧边抽屉"}

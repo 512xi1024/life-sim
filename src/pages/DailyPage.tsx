@@ -1,5 +1,5 @@
 import { Check, History, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getCollectibleArt } from "../assets/artwork";
 import { GamePage } from "../components/layout/GamePage";
 import { TaskFormModal } from "../components/tasks/TaskFormModal";
@@ -148,6 +148,7 @@ export function DailyPage() {
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
   const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
   const [showTemplates, setShowTemplates] = useState(false);
+  const toggleLockRef = useRef(0);
 
   const tasks = useTaskStore((s) => s.tasks);
   const templates = useTaskStore((s) => s.templates);
@@ -198,6 +199,8 @@ export function DailyPage() {
 
   const totalDay = dayTasksAll.length;
   const completedCount = dayTasksAll.filter((t) => t.status === "completed").length;
+  const dayPendingCount = totalDay - completedCount;
+  const undatedPendingCount = undatedTasks.filter((t) => t.status === "pending").length;
   const percent = totalDay > 0 ? Math.round((completedCount / totalDay) * 100) : 0;
   const stampCount = totalDay > 0 ? Math.round((completedCount / totalDay) * 5) : 0;
 
@@ -215,7 +218,10 @@ export function DailyPage() {
   };
 
   const handleToggle = async (task: Task) => {
-    if (busyTaskId) return;
+    // 防连点：状态切换进行中或距上次点击不足 450ms 时忽略，避免「完成→立刻撤销」
+    const now = Date.now();
+    if (busyTaskId || now - toggleLockRef.current < 450) return;
+    toggleLockRef.current = now;
     setBusyTaskId(task.id);
     try {
       if (task.status === "completed") {
@@ -237,7 +243,7 @@ export function DailyPage() {
     const ok = await confirmAction({
       title: "删除这个任务？",
       message: repeating
-        ? `「${task.title}」是重复任务的一次实例。\n删除只会移除这一天的实例，重复模板和其他日期不受影响；这一天的完成历史也会一并清除。`
+        ? `「${task.title}」是重复任务的一次实例。\n删除只会移除这一天的实例，重复模板和其他日期不受影响；这一天的完成记录也会一并清除，且之后不会自动重新生成。`
         : `「${task.title}」及其完成历史将被永久删除，此操作无法撤销。`,
       confirmLabel: "删除",
       danger: true,
@@ -286,7 +292,7 @@ export function DailyPage() {
         tone="#c6e5d8"
         icon="/ui/home/daily.webp"
         title="日常任务"
-        subtitle={`${dayLabel(date)} · 已完成 ${completedCount}/${totalDay}`}
+        subtitle={`${dayLabel(date)} · 今日已完成 ${completedCount}/${totalDay}`}
         actions={
           <>
             <button
@@ -327,10 +333,14 @@ export function DailyPage() {
             <div className="dl-notebook-head">
               <h2>今日清单</h2>
               <div className="dl-stats">
-                <span className="is-done">已完成 {completedCount} 项</span>
-                <span className="is-doing">待完成 {pending.length} 项</span>
-                <span className="is-wait">随时 {undatedTasks.length} 项</span>
-                <span className="dl-percent">{percent}%</span>
+                <span className="is-done">今日已完成 {completedCount} 项</span>
+                <span className="is-doing">今日待办 {dayPendingCount} 项</span>
+                {undatedTasks.length > 0 && (
+                  <span className="is-wait">随时待办 {undatedPendingCount} 项</span>
+                )}
+                <span className="dl-percent" title="今日任务完成进度" aria-label={`今日进度 ${percent}%`}>
+                  {percent}%
+                </span>
               </div>
             </div>
 
@@ -410,7 +420,7 @@ export function DailyPage() {
                   </div>
                 )}
                 {showPending && pending.length > 0 && (
-                  <div className="dl-group-label">待完成 · {pending.length}</div>
+                  <div className="dl-group-label">待办 · {pending.length}</div>
                 )}
                 {showPending && pending.map(renderRow)}
                 {showCompleted && completed.length > 0 && (

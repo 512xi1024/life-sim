@@ -1,5 +1,10 @@
 /**
- * 主界面白噪音：用 Web Audio 实时合成「鸟鸣 + 虫鸣 + 风过林梢」。
+ * 白噪音：用 Web Audio 实时合成多种自习环境音。
+ *
+ * 场景：
+ * - rain   窗外细雨：粉噪雨幕 + 高频水汽 + 随机雨滴
+ * - forest 林间鸟鸣：风过林梢 + 鸟鸣 + 虫鸣（首页与旧版默认场景）
+ * - pages  翻书声：图书馆安静底噪 + 随机的书页翻动声
  *
  * 设计取舍：
  * - 不依赖任何音频文件（不增加首屏网络请求与版权素材风险）。
@@ -11,6 +16,23 @@
 const AMBIENT_MASTER_GAIN = 0.9;
 
 type NoiseColor = "white" | "pink";
+
+export type AmbientScene = "rain" | "forest" | "pages";
+
+export interface AmbientSceneDef {
+  id: AmbientScene;
+  label: string;
+  hint: string;
+  emoji: string;
+}
+
+export const AMBIENT_SCENES: AmbientSceneDef[] = [
+  { id: "rain", label: "窗外细雨", hint: "雨点轻敲窗台，适合安静专注", emoji: "🌧" },
+  { id: "forest", label: "林间鸟鸣", hint: "风过树梢，偶尔有鸟鸣和虫鸣", emoji: "🌿" },
+  { id: "pages", label: "翻书声", hint: "图书馆的安静底噪与书页声", emoji: "📖" },
+];
+
+export const DEFAULT_AMBIENT_SCENE: AmbientScene = "rain";
 
 const GESTURE_EVENTS: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart", "wheel"];
 
@@ -64,7 +86,13 @@ function createLoopableNoise(ctx: AudioContext, seconds: number, color: NoiseCol
   return buffer;
 }
 
-function connectLfo(ctx: AudioContext, target: AudioParam, frequency: number, depth: number): void {
+function connectLfo(
+  ctx: AudioContext,
+  target: AudioParam,
+  frequency: number,
+  depth: number,
+  disposers?: (() => void)[],
+): void {
   const lfo = ctx.createOscillator();
   const depthGain = ctx.createGain();
   lfo.type = "sine";
@@ -73,6 +101,19 @@ function connectLfo(ctx: AudioContext, target: AudioParam, frequency: number, de
   lfo.connect(depthGain);
   depthGain.connect(target);
   lfo.start();
+  disposers?.push(() => {
+    try {
+      lfo.stop();
+    } catch {
+      // 已经停止则忽略
+    }
+    try {
+      lfo.disconnect();
+      depthGain.disconnect();
+    } catch {
+      // 已经断开则忽略
+    }
+  });
 }
 
 function createPannedOutput(ctx: AudioContext, destination: AudioNode, pan: number): AudioNode {
@@ -165,14 +206,72 @@ function playCricketCall(ctx: AudioContext, destination: AudioNode, start: numbe
 class AmbientService {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private scene: AmbientScene = "forest";
+  private volume = 1;
   private desired = false;
   private scheduled = false;
   private timers = new Set<number>();
+  /** 当前场景的音源/LFO 清理函数；切换场景或停止时统一释放 */
+  private sceneDisposers: (() => void)[] = [];
+  /** 雨滴 / 翻页等短音效复用的噪声缓冲（随 AudioContext 重建） */
+  private fxBuffer: AudioBuffer | null = null;
   private gestureUnlock: (() => void) | null = null;
   private visibilityBound = false;
 
   isSupported(): boolean {
     return getAudioContextCtor() !== null;
+  }
+
+  /** 当前是否处于「想要播放」状态（浏览器可能尚未解锁音频） */
+  isRunning(): boolean {
+    return this.desired;
+  }
+
+  getScene(): AmbientScene {
+    return this.scene;
+  }
+
+  getVolume(): number {
+    return this.volume;
+  }
+
+  /** 切换环境音场景；正在播放时会立即淡入新场景 */
+  setScene(scene: AmbientScene): void {
+    if (this.scene === scene) return;
+    this.scene = scene;
+    if (!this.desired) return;
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!ctx || !master) return;
+    this.clearTimers();
+    this.scheduled = false;
+    this.fxBuffer = null;
+    try {
+      this.buildSceneGraph(ctx, master);
+    } catch {
+      // 合成节点创建失败时保持静默，不打断计时
+    }
+    if (ctx.state === "running" && !document.hidden) {
+      this.beginScheduling();
+    } else if (!document.hidden) {
+      this.bindGestureUnlock();
+    }
+  }
+
+  /** 设置音量（0~1），带短促平滑过渡，避免爆音 */
+  setVolume(volume: number): void {
+    const next = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1;
+    this.volume = next;
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!ctx || !master) return;
+    try {
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(Math.max(0.0001, AMBIENT_MASTER_GAIN * next), now, 0.12);
+    } catch {
+      // 音量过渡失败时忽略
+    }
   }
 
   /** 开始/继续环境音；重复调用是幂等的 */
@@ -211,8 +310,11 @@ class AmbientService {
 
     const ctx = this.ctx;
     const master = this.master;
+    const disposers = this.sceneDisposers;
     this.ctx = null;
     this.master = null;
+    this.sceneDisposers = [];
+    this.fxBuffer = null;
     if (!ctx) return;
     ctx.onstatechange = null;
 
@@ -227,6 +329,13 @@ class AmbientService {
       }
     }
     window.setTimeout(() => {
+      for (const dispose of disposers) {
+        try {
+          dispose();
+        } catch {
+          // 忽略释放异常
+        }
+      }
       void ctx.close().catch(() => undefined);
     }, 360);
   }
@@ -241,18 +350,43 @@ class AmbientService {
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, ctx.currentTime);
       master.connect(ctx.destination);
-      master.gain.linearRampToValueAtTime(AMBIENT_MASTER_GAIN, ctx.currentTime + 1.2);
+      master.gain.linearRampToValueAtTime(
+        Math.max(0.0001, AMBIENT_MASTER_GAIN * this.volume),
+        ctx.currentTime + 1.2,
+      );
       this.ctx = ctx;
       this.master = master;
-      this.buildWind(ctx, master);
+      this.buildSceneGraph(ctx, master);
       return ctx;
     } catch {
       return null;
     }
   }
 
-  /** 风声 + 树叶沙沙声：噪声缓冲 + 慢速 LFO 调制 */
-  private buildWind(ctx: AudioContext, master: GainNode): void {
+  private disposeScene(): void {
+    for (const dispose of this.sceneDisposers) {
+      try {
+        dispose();
+      } catch {
+        // 忽略释放异常
+      }
+    }
+    this.sceneDisposers = [];
+  }
+
+  private buildSceneGraph(ctx: AudioContext, master: GainNode): void {
+    this.disposeScene();
+    if (this.scene === "forest") {
+      this.buildForest(ctx, master);
+    } else if (this.scene === "rain") {
+      this.buildRain(ctx, master);
+    } else {
+      this.buildPages(ctx, master);
+    }
+  }
+
+  /** 林间：风声 + 树叶沙沙声 */
+  private buildForest(ctx: AudioContext, master: GainNode): void {
     const wind = ctx.createBufferSource();
     wind.buffer = createLoopableNoise(ctx, 7, "pink");
     wind.loop = true;
@@ -266,8 +400,9 @@ class AmbientService {
     windFilter.connect(windGain);
     windGain.connect(master);
     wind.start();
-    connectLfo(ctx, windFilter.frequency, 0.06, 160);
-    connectLfo(ctx, windGain.gain, 0.045, 0.14);
+    this.sceneDisposers.push(() => wind.stop());
+    connectLfo(ctx, windFilter.frequency, 0.06, 160, this.sceneDisposers);
+    connectLfo(ctx, windGain.gain, 0.045, 0.14, this.sceneDisposers);
 
     const leaves = ctx.createBufferSource();
     leaves.buffer = createLoopableNoise(ctx, 5, "white");
@@ -287,9 +422,69 @@ class AmbientService {
     band.connect(leafGain);
     leafGain.connect(master);
     leaves.start();
-    connectLfo(ctx, band.frequency, 0.09, 420);
-    connectLfo(ctx, leafGain.gain, 0.07, 0.035);
-    connectLfo(ctx, leafGain.gain, 0.31, 0.012);
+    this.sceneDisposers.push(() => leaves.stop());
+    connectLfo(ctx, band.frequency, 0.09, 420, this.sceneDisposers);
+    connectLfo(ctx, leafGain.gain, 0.07, 0.035, this.sceneDisposers);
+    connectLfo(ctx, leafGain.gain, 0.31, 0.012, this.sceneDisposers);
+  }
+
+  /** 雨夜：低通粉噪雨幕 + 高频水汽 + 随机雨滴 */
+  private buildRain(ctx: AudioContext, master: GainNode): void {
+    const rain = ctx.createBufferSource();
+    rain.buffer = createLoopableNoise(ctx, 6, "pink");
+    rain.loop = true;
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = 1500;
+    lowpass.Q.value = 0.5;
+    const rainGain = ctx.createGain();
+    rainGain.gain.value = 0.34;
+    rain.connect(lowpass);
+    lowpass.connect(rainGain);
+    rainGain.connect(master);
+    rain.start();
+    this.sceneDisposers.push(() => rain.stop());
+    connectLfo(ctx, lowpass.frequency, 0.055, 420, this.sceneDisposers);
+    connectLfo(ctx, rainGain.gain, 0.09, 0.06, this.sceneDisposers);
+
+    const wash = ctx.createBufferSource();
+    wash.buffer = createLoopableNoise(ctx, 4, "white");
+    wash.loop = true;
+    const high = ctx.createBiquadFilter();
+    high.type = "highpass";
+    high.frequency.value = 2400;
+    high.Q.value = 0.5;
+    const washGain = ctx.createGain();
+    washGain.gain.value = 0.05;
+    wash.connect(high);
+    high.connect(washGain);
+    washGain.connect(master);
+    wash.start();
+    this.sceneDisposers.push(() => wash.stop());
+    connectLfo(ctx, washGain.gain, 0.13, 0.018, this.sceneDisposers);
+
+    this.fxBuffer = createLoopableNoise(ctx, 0.35, "white");
+  }
+
+  /** 图书馆：安静房间底噪 + 随机翻书声 */
+  private buildPages(ctx: AudioContext, master: GainNode): void {
+    const room = ctx.createBufferSource();
+    room.buffer = createLoopableNoise(ctx, 5, "pink");
+    room.loop = true;
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = 420;
+    lowpass.Q.value = 0.6;
+    const roomGain = ctx.createGain();
+    roomGain.gain.value = 0.16;
+    room.connect(lowpass);
+    lowpass.connect(roomGain);
+    roomGain.connect(master);
+    room.start();
+    this.sceneDisposers.push(() => room.stop());
+    connectLfo(ctx, roomGain.gain, 0.05, 0.03, this.sceneDisposers);
+
+    this.fxBuffer = createLoopableNoise(ctx, 0.6, "white");
   }
 
   private beginScheduling(): void {
@@ -297,8 +492,14 @@ class AmbientService {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== "running" || document.hidden) return;
     this.scheduled = true;
-    this.scheduleBird(400 + Math.random() * 1600);
-    this.scheduleCricket(500 + Math.random() * 2000);
+    if (this.scene === "forest") {
+      this.scheduleBird(400 + Math.random() * 1600);
+      this.scheduleCricket(500 + Math.random() * 2000);
+    } else if (this.scene === "rain") {
+      this.scheduleRain(120 + Math.random() * 300);
+    } else {
+      this.schedulePage(1600 + Math.random() * 2600);
+    }
   }
 
   private scheduleBird(delayMs: number): void {
@@ -311,7 +512,7 @@ class AmbientService {
       } catch {
         // 单次合成失败不影响后续排程
       }
-      this.scheduleBird(2200 + Math.random() * 4200);
+      if (this.scene === "forest") this.scheduleBird(2200 + Math.random() * 4200);
     }, delayMs);
   }
 
@@ -325,8 +526,81 @@ class AmbientService {
       } catch {
         // 单次合成失败不影响后续排程
       }
-      this.scheduleCricket(2600 + Math.random() * 4600);
+      if (this.scene === "forest") this.scheduleCricket(2600 + Math.random() * 4600);
     }, delayMs);
+  }
+
+  private scheduleRain(delayMs: number): void {
+    this.addTimer(() => {
+      try {
+        this.playRainDrop();
+      } catch {
+        // 单次合成失败不影响后续排程
+      }
+      if (this.scene === "rain") this.scheduleRain(160 + Math.random() * 680);
+    }, delayMs);
+  }
+
+  private schedulePage(delayMs: number): void {
+    this.addTimer(() => {
+      try {
+        this.playPageFlip();
+      } catch {
+        // 单次合成失败不影响后续排程
+      }
+      if (this.scene === "pages") this.schedulePage(3200 + Math.random() * 4800);
+    }, delayMs);
+  }
+
+  /** 一声雨滴：带通短噪声，低增益，随机左右声道与音高 */
+  private playRainDrop(): void {
+    const ctx = this.ctx;
+    const master = this.master;
+    const buffer = this.fxBuffer;
+    if (!ctx || !master || !buffer) return;
+    const start = ctx.currentTime + 0.02;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 1400 + Math.random() * 2600;
+    filter.Q.value = 1.1 + Math.random();
+    const gain = ctx.createGain();
+    const duration = 0.05 + Math.random() * 0.1;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.03 + Math.random() * 0.05, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(createPannedOutput(ctx, master, Math.random() * 1.6 - 0.8));
+    source.start(start);
+    source.stop(start + duration + 0.05);
+  }
+
+  /** 一次翻书：带通噪声从低到高再回落，模拟纸页划过的呼啸 */
+  private playPageFlip(): void {
+    const ctx = this.ctx;
+    const master = this.master;
+    const buffer = this.fxBuffer;
+    if (!ctx || !master || !buffer) return;
+    const start = ctx.currentTime + 0.02;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.value = 0.9;
+    filter.frequency.setValueAtTime(700 + Math.random() * 500, start);
+    filter.frequency.exponentialRampToValueAtTime(1600 + Math.random() * 900, start + 0.16);
+    filter.frequency.exponentialRampToValueAtTime(600, start + 0.3);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.09 + Math.random() * 0.05, start + 0.07);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(createPannedOutput(ctx, master, Math.random() * 1.2 - 0.6));
+    source.start(start);
+    source.stop(start + 0.4);
   }
 
   private addTimer(fn: () => void, delayMs: number): void {

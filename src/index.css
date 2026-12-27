@@ -945,9 +945,35 @@ html[data-reduce-motion="true"] *::after {
 
 .book-actions {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
   padding-top: 10px;
+}
+
+.book-actions-btns {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.book-count {
+  font-size: 11.5px;
+  color: var(--color-ink-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.book-count.is-near {
+  color: #b5562a;
+  font-weight: 700;
+}
+
+.book-textarea.is-invalid,
+.book-textarea.is-invalid:focus {
+  box-shadow: inset 3px 0 0 #c65f2e;
+  background-color: rgba(198, 95, 46, 0.06);
+  border-radius: 4px;
 }
 
 @media (max-width: 560px) {

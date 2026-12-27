@@ -302,7 +302,7 @@ function NodeFormModal({
               </button>
             ))}
           </div>
-          <p className="field-hint">也可以拖动地图上的节点调整位置，松手后会自动保存。</p>
+          <p className="field-hint">也可以拖动地图上的节点调整位置，松手后会自动保存；键盘聚焦节点后可用方向键微调。</p>
         </div>
       </div>
     </Modal>
@@ -764,7 +764,7 @@ export function ProjectDetailPage() {
                     onPointerDown={handleMapPointerDown}
                     preserveAspectRatio="xMidYMid meet"
                     role="application"
-                    aria-label={`项目地图，共 ${nodes.length} 个节点。可拖动空白处平移，拖动节点调整位置，点击节点查看详情`}
+                    aria-label={`项目地图，共 ${nodes.length} 个节点。可拖动空白处平移，拖动节点调整位置；键盘聚焦节点后可用方向键微调位置（按住 Shift 加速），Enter 查看详情`}
                     style={{ aspectRatio: "16 / 10", maxHeight: "58dvh" }}
                   >
                     {/* 连线 */}
@@ -813,6 +813,22 @@ export function ProjectDetailPage() {
                               event.preventDefault();
                               setSelectedNodeId(node.id);
                               setConnectTargetId("");
+                              return;
+                            }
+                            if (event.key.startsWith("Arrow")) {
+                              event.preventDefault();
+                              const step = event.shiftKey ? 80 : 24;
+                              const dx =
+                                event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+                              const dy =
+                                event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+                              const nextX = Math.round(clamp(node.positionX + dx, 60, MAP_WIDTH - 60));
+                              const nextY = Math.round(clamp(node.positionY + dy, 60, MAP_HEIGHT - 60));
+                              if (nextX === Math.round(node.positionX) && nextY === Math.round(node.positionY)) return;
+                              void useProjectStore
+                                .getState()
+                                .updateNode(node.id, { positionX: nextX, positionY: nextY })
+                                .catch((error) => toast.error(errorMessage(error)));
                             }
                           }}
                         >
@@ -946,7 +962,7 @@ export function ProjectDetailPage() {
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1.5 pb-1 text-[12px] text-ink-faint">
                   <span className="flex items-center gap-1.5">
                     <GitBranch size={13} aria-hidden />
-                    拖动空白处平移 · 拖动节点调整位置（松手自动保存）· 点击节点查看 / 连接
+                    拖动空白处平移 · 拖动节点调整位置（松手自动保存）· 键盘聚焦节点后方向键微调（Shift 加速）· 点击节点查看 / 连接
                   </span>
                   <span>
                     视图 {Math.round(visibleW)}×{Math.round(visibleH)} / {MAP_WIDTH}×{MAP_HEIGHT}

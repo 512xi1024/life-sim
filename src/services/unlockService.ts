@@ -143,6 +143,7 @@ export class UnlockService {
         const [sessions, tasks] = await Promise.all([focusRepo.listSessions(), taskRepo.listTasks()]);
         const taskMap = new Map(tasks.map((t) => [t.id, t]));
         return sessions.filter((session) => {
+          if (session.interrupted) return false; // 中途结束的专注不算完成，不能推进解锁
           const task = taskMap.get(session.taskId);
           if (!task) return false; // 自由专注（未绑定任务）不计入任务系规则
           if (f.taskId && task.id !== f.taskId) return false;

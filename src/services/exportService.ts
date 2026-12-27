@@ -121,6 +121,10 @@ const RECORD_SCHEMAS: Record<BusinessTableName, z.ZodTypeAny> = {
     startedAt: isoString,
     endedAt: isoString,
     durationMs: z.number(),
+    projectId: z.string().optional(),
+    nodeId: z.string().optional(),
+    targetTitle: z.string().optional(),
+    interrupted: z.boolean().optional(),
   }),
 };
 
@@ -228,6 +232,16 @@ function parseBackupBytes(bytes: Uint8Array): ParsedBackup {
   }
 
   const warnings: string[] = [];
+  if (formatCheck.data.dbVersion < DB_VERSION) {
+    const present = dataOf(manifest);
+    const absent = BUSINESS_TABLES.filter((table) => !(table in present));
+    const newerNote = absent.length
+      ? `备份中缺少后来新增的表（${absent.join("、")}），导入后这些数据在本设备上会为空。`
+      : "";
+    warnings.push(
+      `这份备份来自旧版本（数据库 v${formatCheck.data.dbVersion}，当前 v${DB_VERSION}）。${newerNote}导入会替换本机当前数据，建议导入前先导出一份当前备份。`,
+    );
+  }
   // 检查图片文件是否齐全
   for (const meta of manifest.data.files) {
     const entry = zip[meta.path];

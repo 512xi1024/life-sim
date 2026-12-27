@@ -3,6 +3,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { describeRule } from "../../domain/unlockText";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { sound } from "../../services/soundService";
 import { useUIStore } from "../../stores/useUIStore";
 import { Button } from "../common/Button";
@@ -13,6 +14,7 @@ export function UnlockOverlay() {
   const shift = useUIStore((s) => s.shiftUnlocked);
   const navigate = useNavigate();
   const current = queue[0];
+  const trapRef = useFocusTrap<HTMLDivElement>(current != null);
 
   useEffect(() => {
     if (current) sound.play("unlock");
@@ -22,6 +24,7 @@ export function UnlockOverlay() {
     <AnimatePresence>
       {current && (
         <motion.div
+          ref={trapRef}
           className="unlock-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

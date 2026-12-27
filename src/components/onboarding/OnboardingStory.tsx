@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { WITCH_SPRITE } from "../../assets/witchSprite";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { sound } from "../../services/soundService";
 import { useUserStore } from "../../stores/useUserStore";
 
@@ -24,6 +25,7 @@ const STORY_PANELS: string[] = [
 export function OnboardingStory() {
   const navigate = useNavigate();
   const completeOnboarding = useUserStore((s) => s.completeOnboarding);
+  const trapRef = useFocusTrap<HTMLDivElement>(true);
   const [step, setStep] = useState(0);
   const isLast = step === STORY_PANELS.length - 1;
 
@@ -47,6 +49,7 @@ export function OnboardingStory() {
 
   return (
     <div
+      ref={trapRef}
       className="fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-y-auto px-4 py-8"
       style={{ background: "linear-gradient(180deg, #31403a 0%, #41493b 48%, #5a5142 100%)" }}
       role="dialog"

@@ -1,6 +1,6 @@
 /* ============================================================
    首页 游戏 HUD（按用户参考图重做）
-   - 全屏女巫小屋场景（bg.webp）
+   - 全屏女巫小屋场景（bg-cottage.webp）+ 女巫立绘（hero-girl-a93cc1e7.webp）
    - 左侧：锈橙色异形月牙色块（贴左/上/下边，右缘内凹大圆弧）+ 灰色条状菜单
    - 右上：小魔女的每日问候 + 励志话语（个人主页入口）
    - 左下：伙伴 / 声音 / 设置 icon；右下：布置房间 / 记录此刻 icon
@@ -49,6 +49,22 @@
     ),
     radial-gradient(120% 90% at 55% 45%, rgba(26, 18, 12, 0) 55%, rgba(26, 18, 12, 0.32) 100%);
   pointer-events: none;
+}
+
+/* 首页主视觉：女巫立绘（线上替换美术，尺寸/位置与线上构建一致） */
+.hh-hero-character {
+  position: absolute;
+  left: 50%;
+  top: 12.3vh;
+  top: 12.3dvh;
+  z-index: 1;
+  height: min(112.9vh, 220vw);
+  height: min(112.9dvh, 220vw);
+  width: auto;
+  transform: translate(-48%, 0);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 12px 10px rgba(48, 28, 15, 0.3));
 }
 
 /* ---------- 右上：小魔女问候（个人主页入口） ---------- */
@@ -363,14 +379,14 @@
   color: rgba(255, 240, 214, 0.88);
 }
 
-/* ---------- 今日任务小窗口（从「今日任务」条右侧展开） ---------- */
+/* ---------- 今日任务小窗口（从「今日任务」条下方展开，不遮住场景里的角色） ---------- */
 .hh-quest-pop {
   position: absolute;
-  left: calc(100% + 14px);
-  top: -6px;
+  left: 0;
+  top: calc(100% + 10px);
   z-index: 30;
-  width: clamp(272px, 22vw, 330px);
-  max-height: min(70vh, 520px);
+  width: clamp(300px, 24vw, 364px);
+  max-height: min(64vh, 500px);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -388,8 +404,44 @@
 
 .hh-quests-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.hh-quests-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hh-quest-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: none;
+  background: rgba(120, 90, 50, 0.12);
+  color: #5a3e23;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.16s ease;
+}
+
+.hh-quest-close:hover {
+  background: rgba(120, 90, 50, 0.24);
+}
+
+.hh-quest-close:focus-visible {
+  outline: 2px solid #7a5a30;
+  outline-offset: 2px;
+}
+
+/* 移动端任务弹层的遮罩（桌面端不使用） */
+.hh-quest-backdrop {
+  display: none;
 }
 
 .hh-quests-title {
@@ -917,25 +969,48 @@
 
   .hh-sidebar-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     padding: 78px 14px 0;
+    overflow-x: hidden;
   }
 
   .hh-menu-wrap {
     width: auto;
+    min-width: 0;
   }
 
   .hh-menu-item {
     height: 46px;
     font-size: 14px;
+    min-width: 0;
+  }
+
+  .hh-menu-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hh-quest-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(20, 12, 6, 0.52);
+    -webkit-tap-highlight-color: transparent;
   }
 
   .hh-quest-pop {
-    left: 0;
-    top: calc(100% + 8px);
-    width: min(88vw, 340px);
-    max-height: 68vh;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 62dvh;
+    z-index: 45;
   }
 
   .hh-corner-left,
@@ -955,6 +1030,17 @@
   .hh-sound-pop {
     left: 0;
     width: 236px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .hh-hero-character {
+    position: fixed;
+    top: auto;
+    bottom: 82px;
+    height: clamp(120px, calc(100vh - 444px), 54vh);
+    height: clamp(120px, calc(100dvh - 444px), 54dvh);
+    transform: translateX(-50%);
   }
 }
 

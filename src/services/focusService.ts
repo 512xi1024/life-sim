@@ -40,6 +40,12 @@ class FocusService {
    */
   async recordCompletedFocus(input: {
     taskId?: string;
+    /** 本轮对齐的长期目标 id（直接选择长期目标或它的节点时传入，仅用于溯源） */
+    projectId?: string;
+    /** 本轮对齐的长期目标节点 id */
+    nodeId?: string;
+    /** 本轮目标展示名（自由专注不传） */
+    targetTitle?: string;
     startedAt: string;
     endedAt: string;
     durationMs: number;
@@ -50,6 +56,9 @@ class FocusService {
       startedAt: input.startedAt,
       endedAt: input.endedAt,
       durationMs: Math.max(0, input.durationMs),
+      ...(input.projectId ? { projectId: input.projectId } : {}),
+      ...(input.nodeId ? { nodeId: input.nodeId } : {}),
+      ...(input.targetTitle ? { targetTitle: input.targetTitle } : {}),
     };
     await focusRepo.addSession(session);
 
@@ -88,12 +97,44 @@ class FocusService {
     return session;
   }
 
-  /** 今日已完成的专注轮数 / 总分钟（自习室「今日已完成」统计，替换原硬编码） */
+  /**
+   * 记录一次中途结束的专注（用户主动「结束本轮」/切换模式/退出房间时）：
+   * 只保留已专注时长用于今日统计，不算完成一轮、不触发任何奖励与解锁。
+   */
+  async recordInterruptedFocus(input: {
+    taskId?: string;
+    projectId?: string;
+    nodeId?: string;
+    targetTitle?: string;
+    startedAt: string;
+    endedAt: string;
+    durationMs: number;
+  }): Promise<FocusSession> {
+    const session: FocusSession = {
+      id: createId("fs"),
+      taskId: input.taskId ?? "",
+      startedAt: input.startedAt,
+      endedAt: input.endedAt,
+      durationMs: Math.max(0, input.durationMs),
+      interrupted: true,
+      ...(input.projectId ? { projectId: input.projectId } : {}),
+      ...(input.nodeId ? { nodeId: input.nodeId } : {}),
+      ...(input.targetTitle ? { targetTitle: input.targetTitle } : {}),
+    };
+    await focusRepo.addSession(session);
+    return session;
+  }
+
+  /**
+   * 今日已完成的专注轮数 / 总分钟（自习室「今日已完成」统计，替换原硬编码）。
+   * rounds 只数真正走完的轮次；minutes 包含中途结束的专注时长。
+   */
   async getTodayStats(dateStr: string): Promise<{ rounds: number; minutes: number }> {
     const sessions = await focusRepo.listSessions();
     const today = sessions.filter((s) => s.endedAt.slice(0, 10) === dateStr);
     const minutes = Math.round(today.reduce((sum, s) => sum + s.durationMs, 0) / 60000);
-    return { rounds: today.length, minutes };
+    const rounds = today.filter((s) => !s.interrupted).length;
+    return { rounds, minutes };
   }
 }
 

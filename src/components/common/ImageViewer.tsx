@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { isTopTrap, useFocusTrap } from "../../hooks/useFocusTrap";
 import { FileImage } from "./FileImage";
 
 interface ImageViewerProps {
@@ -14,10 +15,12 @@ interface ImageViewerProps {
 /** 全屏图片预览：左右切换、键盘方向键 / Esc、触屏按钮 */
 export function ImageViewer({ fileIds, index, onClose, onIndexChange }: ImageViewerProps) {
   const open = index !== null && index >= 0 && index < fileIds.length;
+  const viewerRef = useFocusTrap<HTMLDivElement>(open);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
+      if (!isTopTrap(viewerRef.current)) return;
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowLeft" && onIndexChange && index! > 0) onIndexChange(index! - 1);
       if (event.key === "ArrowRight" && onIndexChange && index! < fileIds.length - 1) {
@@ -26,7 +29,7 @@ export function ImageViewer({ fileIds, index, onClose, onIndexChange }: ImageVie
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, index, fileIds.length, onClose, onIndexChange]);
+  }, [open, index, fileIds.length, onClose, onIndexChange, viewerRef]);
 
   if (typeof document === "undefined") return null;
 
@@ -34,6 +37,7 @@ export function ImageViewer({ fileIds, index, onClose, onIndexChange }: ImageVie
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={viewerRef}
           className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(38,28,20,0.88)] p-3 sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

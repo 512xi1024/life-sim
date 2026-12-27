@@ -240,6 +240,14 @@ export interface FocusSession {
   endedAt: ISODateTime;
   /** 专注时长（毫秒） */
   durationMs: number;
+  /** 本轮对齐的长期目标（直接选择长期目标或它的节点时记录，仅用于溯源，不发额外奖励） */
+  projectId?: string;
+  /** 本轮对齐的长期目标下的节点 */
+  nodeId?: string;
+  /** 本轮目标的展示名（自由专注为空） */
+  targetTitle?: string;
+  /** 中途结束的专注：只计入今日分钟数，不算完成一轮、不发奖励、不推进解锁 */
+  interrupted?: boolean;
 }
 
 export type UnlockRuleType =

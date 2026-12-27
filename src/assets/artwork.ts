@@ -1018,6 +1018,47 @@ for (const [key, kind] of Object.entries(COLLECTIBLE_ART_KINDS)) {
   registry[`collectible.${key}`] = collectibleSvg(kind, accentMap[key] ?? "#D8A68B");
 }
 
+/**
+ * 收集品插画（webp，线上美术资源）：覆盖上面的默认 SVG 占位图。
+ * 与线上构建中的 `__flowerCollectibleArt` 映射保持一致；未列出的 ID 仍走默认 SVG。
+ */
+const COLLECTIBLE_ILLUSTRATIONS: Record<string, string> = {
+  c_flower_tulip: "/ui/collectibles/flowers/tulip.webp",
+  c_flower_lavender: "/ui/collectibles/flowers/lavender.webp",
+  c_flower_sunflower: "/ui/collectibles/flowers/sunflower.webp",
+  c_flower_sakura: "/ui/collectibles/flowers/sakura.webp",
+  c_star_moon: "/ui/collectibles/planets/moon.webp",
+  c_star_comet: "/ui/collectibles/planets/comet.webp",
+  c_star_meteor: "/ui/collectibles/planets/meteor.webp",
+  c_star_planet: "/ui/collectibles/planets/planet.webp",
+  c_mug: "/ui/collectibles/ordinary/mug.webp",
+  c_lamp: "/ui/collectibles/ordinary/lamp.webp",
+  c_plant: "/ui/collectibles/ordinary/plant.webp",
+  c_telescope: "/ui/collectibles/ordinary/telescope.webp",
+  c_map: "/ui/collectibles/ordinary/map.webp",
+  c_brush: "/ui/collectibles/ordinary/brush.webp",
+  c_camera: "/ui/collectibles/ordinary/camera.webp",
+  c_ticket: "/ui/collectibles/ordinary/ticket.webp",
+  c_envelope: "/ui/collectibles/ordinary/envelope.webp",
+  c_umbrella: "/ui/collectibles/ordinary/umbrella.webp",
+  c_compass: "/ui/collectibles/ordinary/compass.webp",
+  c_scroll: "/ui/collectibles/ordinary/scroll.webp",
+  c_monument: "/ui/collectibles/ordinary/monument.webp",
+  c_cabin: "/ui/collectibles/ordinary/cabin.webp",
+  c_bird_sparrow: "/ui/collectibles/birds/sparrow.webp",
+  c_bird_swallow: "/ui/collectibles/birds/swallow.webp",
+  c_bird_owl: "/ui/collectibles/birds/owl.webp",
+  c_bird_robin: "/ui/collectibles/birds/robin.webp",
+  c_card_focus: "/ui/collectibles/cards/focus.webp",
+  c_card_diligence: "/ui/collectibles/cards/diligence.webp",
+  c_card_inspiration: "/ui/collectibles/cards/inspiration.webp",
+  c_card_perseverance: "/ui/collectibles/cards/perseverance.webp",
+};
+
+for (const [key, src] of Object.entries(COLLECTIBLE_ILLUSTRATIONS)) {
+  registry[`collectible.${key}`] = src;
+}
+
 export const COVER_KEYS: CoverKey[] = ["hill", "sea", "forest", "city", "desert", "night"];
 export const COVER_LABELS: Record<CoverKey, string> = {
   hill: "山丘",

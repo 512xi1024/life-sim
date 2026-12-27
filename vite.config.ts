@@ -19,6 +19,11 @@ export default defineConfig({
         "**/.corepack-home/**",
         "**/.corepack-shims/**",
         "**/.tmp-rename-test/**",
+        // 编辑工具写文件时的临时目录/临时文件（如 .README.md.12345.xxx.tmpdir），
+        // 它们出现又消失，被 chokidar 抓到会 EBUSY 打崩 dev server
+        "**/*.tmpdir/**",
+        "**/.*.tmpdir/**",
+        "**/.README.md.*",
         "**/.workbuddy/**",
         "**/acl-recovery/**",
         "**/design/**",
