@@ -30,6 +30,27 @@ describe("furnitureService：家具轨道掉落", () => {
     expect(none).toBeNull();
   });
 
+  it("单次专注越久越容易触发家具掉落（25 分钟基线不变，75 分钟 37.5%）", async () => {
+    const task = await taskService.createTask({ title: "时长影响家具掉落", category: "study" });
+    // 25 分钟：实际概率 0.25，0.3 ≥ 0.25 → 不掉
+    const atBaseline = await furnitureService.rollDrop(
+      task.id,
+      { durationMs: 25 * 60 * 1000 },
+      () => 0.3,
+      () => 0,
+    );
+    expect(atBaseline).toBeNull();
+    // 75 分钟：实际概率 0.25 × 1.5 = 0.375，0.3 < 0.375 → 掉落
+    const atLong = await furnitureService.rollDrop(
+      task.id,
+      { durationMs: 75 * 60 * 1000 },
+      () => 0.3,
+      () => 0,
+    );
+    expect(atLong).not.toBeNull();
+    expect(atLong?.category).toBe("furniture");
+  });
+
   it("家具全部集齐后返回 null（不重复掉落）", async () => {
     const task = await taskService.createTask({ title: "家具集齐", category: "study" });
     const templates = await collectionService.getTemplates();

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Sparkles } from "lucide-react";
 import { renderAvatar } from "../assets/avatarArt";
 import { createId } from "../domain/id";
 import { todayKey } from "../domain/date";
@@ -1292,6 +1293,10 @@ export function StudyRoomPage() {
           </div>
           <p className="st-timer-summary">
             今日已完成 {todayStats.rounds} 轮 · {todayStats.minutes} 分钟
+          </p>
+          <p className="st-timer-drop-hint">
+            <Sparkles size={13} aria-hidden />
+            <span>单次专注越久，越容易掉落未拥有的或更高品级的物品</span>
           </p>
         </section>
 

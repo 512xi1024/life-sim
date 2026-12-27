@@ -508,7 +508,7 @@ export function HomePage() {
 
                   <div className="hh-drop-hint">
                     <Sparkles size={15} aria-hidden />
-                    <span>完成番茄钟专注，即可掉落换装部件、收藏品与家具 ✦</span>
+                    <span>完成番茄钟专注，即可掉落换装部件、收藏品与家具；单次专注越久，越容易掉落未拥有的或更高品级的物品 ✦</span>
                   </div>
                   <button type="button" className="hh-quests-all" onClick={() => go("/daily")}>
                     全部任务 ›

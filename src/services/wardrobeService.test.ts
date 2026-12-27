@@ -4,10 +4,23 @@ import { SETTING_KEYS, userRepo } from "../infra/repositories/userRepo";
 import {
   BASE_UNLOCKS,
   WARDROBE_DROPS,
+  WARDROBE_DROP_CHANCE,
   isPartUnlocked,
   pickDrop,
   wardrobeService,
 } from "./wardrobeService";
+
+/** 固定种子的随机数，保证统计型测试稳定可复现 */
+function seeded(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 describe("wardrobeService：完成任务掉落换装部件", () => {
   it("pickDrop：概率未触发时返回 null", () => {
@@ -32,6 +45,49 @@ describe("wardrobeService：完成任务掉落换装部件", () => {
     expect(last?.id).toBe(WARDROBE_DROPS[WARDROBE_DROPS.length - 1].id);
     const first = pickDrop([], 0.1, 0);
     expect(first?.id).toBe(WARDROBE_DROPS[0].id);
+  });
+
+  it("pickDrop：单次专注越久，越容易出未拥有与限定部件（25 分钟保持旧版均匀）", () => {
+    const owned = WARDROBE_DROPS.slice(0, 5).map((d) => d.id);
+    const sample = (minutes: number) => {
+      const rng = seeded(20261227);
+      const n = 4000;
+      let duplicate = 0;
+      let limited = 0;
+      for (let i = 0; i < n; i += 1) {
+        const drop = pickDrop(owned, 0, rng(), WARDROBE_DROP_CHANCE, minutes * 60000);
+        expect(drop).not.toBeNull();
+        if (drop?.duplicate) duplicate += 1;
+        if (drop?.rarity === "限定") limited += 1;
+      }
+      return { duplicate: duplicate / n, limited: limited / n };
+    };
+    const short = sample(25);
+    const long = sample(75);
+    // 25 分钟基线：仍允许重复（5/10 已拥有），限定占 4/10
+    expect(short.duplicate).toBeGreaterThan(0.4);
+    expect(short.limited).toBeGreaterThan(0.3);
+    // 越久：重复更少、限定更多
+    expect(long.duplicate).toBeLessThan(short.duplicate - 0.25);
+    expect(long.limited).toBeGreaterThan(short.limited + 0.15);
+  });
+
+  it("rollDrop：单次专注越久越容易触发（25 分钟基线不变）", async () => {
+    // 12.5 分钟：概率 0.35 × 0.875 = 0.30625，0.33 ≥ 0.30625 → 不触发
+    const shortSpy = vi.spyOn(Math, "random").mockReturnValueOnce(0.33).mockReturnValueOnce(0.5);
+    try {
+      expect(await wardrobeService.rollDrop({ durationMs: 12.5 * 60 * 1000 })).toBeNull();
+    } finally {
+      shortSpy.mockRestore();
+    }
+    // 75 分钟：概率 0.35 × 1.5 = 0.525，0.33 < 0.525 → 触发
+    const longSpy = vi.spyOn(Math, "random").mockReturnValueOnce(0.33).mockReturnValueOnce(0.5);
+    try {
+      const drop = await wardrobeService.rollDrop({ durationMs: 75 * 60 * 1000 });
+      expect(drop).not.toBeNull();
+    } finally {
+      longSpy.mockRestore();
+    }
   });
 
   it("isPartUnlocked：基础部件恒可用；掉落部件需拥有；未知部件默认解锁", () => {

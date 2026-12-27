@@ -1,5 +1,13 @@
 import { getRewardSet, REWARD_SETS } from "../domain/rewardSets";
 import { AppError } from "../domain/errors";
+import {
+  ownedPenalty,
+  pickWeighted,
+  RARITY_BASE_WEIGHT,
+  rarityBoost,
+  rarityKey,
+  unownedBoost,
+} from "../domain/dropRate";
 import { collectionService } from "./collectionService";
 import type { CollectibleTemplate, Project, RewardSet, Task, UserCollectible } from "../types";
 
@@ -23,81 +31,33 @@ export interface ProjectCompletionEvent {
 
 export type ProjectCompletionListener = (event: ProjectCompletionEvent) => void;
 
-/* --------------------- 修改1：时长 → 稀有度 隐藏概率权重 --------------------- */
-
-/** 各稀有度基础权重：越稀有基础概率越低 */
-const RARITY_BASE_WEIGHT: Record<string, number> = {
-  normal: 1,
-  precious: 0.6,
-  limited: 0.32,
-  commemorative: 0.16,
-};
+/* --------------------- 修改1：时长 → 稀有度 / 未拥有 隐藏概率权重 --------------------- */
 
 /**
- * 稀有度归一化：seedData 存中文（普通/珍贵/限定/纪念），内部权重逻辑用英文键。
- * 兼容中英文写法，未知/缺失回退 normal。
- */
-function rarityKey(rarity: string | undefined): string {
-  switch (rarity) {
-    case "普通":
-    case "normal":
-      return "normal";
-    case "珍贵":
-    case "precious":
-      return "precious";
-    case "限定":
-    case "limited":
-      return "limited";
-    case "纪念":
-    case "commemorative":
-      return "commemorative";
-    default:
-      return "normal";
-  }
-}
-
-/**
- * 「专注越久越容易出好东西」：时长提升高稀有度权重、压低普通权重。
- * 25 分钟 = 中性基线（t=0）；50 分钟及以上让 precious/limited/commemorative 更容易出现。
- * t 夹在 [-0.5, 2] 防止极端时长下权重失衡。
- */
-function durationBoost(rarity: string, minutes: number): number {
-  const t = Math.max(-0.5, Math.min(2, (minutes - 25) / 25));
-  switch (rarity) {
-    case "normal":
-      return Math.max(0.4, 1 - 0.25 * t);
-    case "precious":
-      return Math.max(0.6, 1 + 0.4 * t);
-    case "limited":
-      return Math.max(0.5, 1 + 0.7 * t);
-    case "commemorative":
-      return Math.max(0.4, 1 + 0.9 * t);
-    default:
-      return 1;
-  }
-}
-
-/**
- * 按专注时长加权随机抽取模板。纯函数，random 可注入（便于测试）。
- * 25 分钟时基线权重生效；时长越长，高稀有度占比越高。不引入任何可见数值系统。
+ * 按专注时长 + 是否已拥有加权随机抽取模板。纯函数，random 可注入（便于测试）。
+ * - 25 分钟时与旧版权重完全一致（中性基线）；
+ * - 时长越长：高稀有度占比越高；传入 ownedIds 时，已拥有物品权重降低、未拥有物品权重提高；
+ * - 不引入任何可见数值系统。
  */
 export function pickRewardTemplate(
   templates: CollectibleTemplate[],
   durationMs: number,
   random: () => number = Math.random,
+  ownedIds?: ReadonlySet<string>,
 ): CollectibleTemplate {
   const minutes = durationMs / 60000;
   const weights = templates.map((t) => {
-    const rarity = rarityKey(t.rarity);
-    return (RARITY_BASE_WEIGHT[rarity] ?? 1) * durationBoost(rarity, minutes);
+    const base = RARITY_BASE_WEIGHT[rarityKey(t.rarity)] ?? 1;
+    const rarity = rarityBoost(t.rarity, minutes);
+    // 未传入 ownedIds 时（例如家具池只含未拥有物品）不套用拥有/未拥有系数
+    const ownership = ownedIds
+      ? ownedIds.has(t.id)
+        ? ownedPenalty(minutes)
+        : unownedBoost(minutes)
+      : 1;
+    return base * rarity * ownership;
   });
-  const total = weights.reduce((sum, w) => sum + w, 0);
-  let roll = random() * total;
-  for (let i = 0; i < templates.length; i += 1) {
-    roll -= weights[i]!;
-    if (roll <= 0) return templates[i]!;
-  }
-  return templates[templates.length - 1]!;
+  return pickWeighted(templates, weights, random) ?? templates[templates.length - 1]!;
 }
 
 export interface RewardSetProgress {
@@ -171,7 +131,8 @@ class RewardService {
    * 番茄钟真实专注完成后抽取一枚套装收藏品：可能抽到已拥有的，形成「重复掉落」。
    * 没有奖励套装或套装为空时返回 null。
    *
-   * 修改1：durationMs 参与隐藏概率权重——「专注越久越容易出好东西」（见 pickRewardTemplate）。
+   * 修改1：durationMs 参与隐藏概率权重——「专注越久越容易出好东西」：
+   * 单次时长越长，越容易抽到高品级（珍贵/限定/纪念）以及自己还没有的收藏品（见 pickRewardTemplate）。
    * 不引入可见数值系统，只影响掉落权重；random 可注入便于测试。
    */
   async grantTaskReward(
@@ -183,9 +144,14 @@ class RewardService {
     if (!set) return null;
     const templates = await this.getSetTemplates(set);
     if (!templates.length) return null;
-    const template = pickRewardTemplate(templates, options?.durationMs ?? 25 * 60 * 1000, random);
     const owned = await collectionService.getUserCollectibles();
     const ownedIds = new Set(owned.map((item) => item.templateId));
+    const template = pickRewardTemplate(
+      templates,
+      options?.durationMs ?? 25 * 60 * 1000,
+      random,
+      ownedIds,
+    );
     const complete = templates.every((item) => ownedIds.has(item.id));
 
     if (ownedIds.has(template.id)) {

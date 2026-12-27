@@ -217,7 +217,7 @@ export function DressUpPage() {
 
           <div className="du-drop-info">
             <strong>
-              ✦ 完成任务，约有 {Math.round(WARDROBE_DROP_CHANCE * 100)}% 的几率掉落稀有部件
+              ✦ 完成番茄钟专注，约有 {Math.round(WARDROBE_DROP_CHANCE * 100)}% 的基础几率掉落换装部件；单次专注越久，越容易掉落未拥有与限定部件
             </strong>
             <span>{WARDROBE_DROPS.map((drop) => drop.name).join(" · ")}</span>
           </div>

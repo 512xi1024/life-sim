@@ -169,7 +169,7 @@ export function DressUpModal({ open, onClose }: { open: boolean; onClose: () => 
             })}
           </div>
 
-          <p className="dressup-hint">完成任务后有机会掉落稀有部件（约 35%）</p>
+          <p className="dressup-hint">完成番茄钟专注后有机会掉落稀有部件（约 35% 起；单次专注越久越容易出未拥有与限定）</p>
         </div>
       </div>
     </Modal>

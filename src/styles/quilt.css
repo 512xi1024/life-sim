@@ -1510,6 +1510,22 @@
   color: #74604b;
 }
 
+.st-timer-drop-hint {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #8b6a3e;
+}
+
+.st-timer-drop-hint svg {
+  flex-shrink: 0;
+  color: #b98a3e;
+}
+
 .st-members-panel {
   min-height: 368px;
   padding: 16px 18px;

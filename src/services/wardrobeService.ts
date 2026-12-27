@@ -6,6 +6,14 @@
  * 掉落后通过 subscribe 通知 UI（首页/全局 toast + 音效）。
  */
 import { SETTING_KEYS, userRepo } from "../infra/repositories/userRepo";
+import {
+  dropChanceFactor,
+  NEUTRAL_FOCUS_MINUTES,
+  ownedPenalty,
+  pickWeighted,
+  unownedBoost,
+  wardrobeRarityBoost,
+} from "../domain/dropRate";
 
 /** 换装部件的种类（与 avatarArt.renderPartPreview 的 kind 对齐） */
 export type AvatarPartKind = "hairStyle" | "face" | "outfit";
@@ -52,21 +60,30 @@ export const WARDROBE_DROPS: WardrobeDrop[] = [
 
 /**
  * 纯函数摇一次掉落，便于测试：
- * - chanceRoll ≥ chance → 未触发掉落，返回 null；
- * - 否则从整个掉落池里用 pickRoll 确定性地选一件，已经拥有的也可以再次摇中（带 duplicate 标记）。
+ * - 实际概率 = chance × dropChanceFactor(时长)：单次专注越久越容易触发（25 分钟 = 原概率，基线不变）；
+ * - chanceRoll ≥ 实际概率 → 未触发掉落，返回 null；
+ * - 否则按「稀有度时长加成 × 未拥有加成 / 已拥有折减」加权用 pickRoll 选一件；
+ *   25 分钟且不传 durationMs 时权重全为 1，与旧版均匀抽取结果完全一致；
+ *   时长越长越容易出未拥有的、以及更高品级（限定）的部件，已经拥有的仍可能再次摇中（带 duplicate 标记）。
  */
 export function pickDrop(
   ownedIds: string[],
   chanceRoll: number,
   pickRoll: number,
   chance: number = WARDROBE_DROP_CHANCE,
+  durationMs: number = NEUTRAL_FOCUS_MINUTES * 60 * 1000,
 ): WardrobeDrop | null {
-  if (chanceRoll >= chance) return null;
+  const minutes = durationMs / 60000;
+  if (chanceRoll >= chance * dropChanceFactor(minutes)) return null;
   const candidates = WARDROBE_DROPS;
   if (candidates.length === 0) return null;
-  const index = Math.min(candidates.length - 1, Math.max(0, Math.floor(pickRoll * candidates.length)));
-  const drop = candidates[index]!;
-  return { ...drop, duplicate: ownedIds.includes(drop.id) };
+  const ownedSet = new Set(ownedIds);
+  const weights = candidates.map((candidate) => {
+    const ownership = ownedSet.has(candidate.id) ? ownedPenalty(minutes) : unownedBoost(minutes);
+    return wardrobeRarityBoost(candidate.rarity, minutes) * ownership;
+  });
+  const drop = pickWeighted(candidates, weights, () => pickRoll) ?? candidates[candidates.length - 1]!;
+  return { ...drop, duplicate: ownedSet.has(drop.id) };
 }
 
 /** 判断某个部件是否可用：基础部件恒可用；掉落部件需在 wardrobeOwned 里 */
@@ -90,10 +107,12 @@ export const wardrobeService = {
   /**
    * 完成任务后摇一次掉落。触发则写入 wardrobeOwned 并通知订阅者（重复掉落也会通知，但不重复入袋）；
    * 未触发时返回 null（静默）。
+   * durationMs（单次专注时长）驱动隐藏权重：越久越容易触发、越容易出未拥有的和更高品级的部件。
    */
-  async rollDrop(): Promise<WardrobeDrop | null> {
+  async rollDrop(options?: { durationMs?: number }): Promise<WardrobeDrop | null> {
     const owned = await this.getOwned();
-    const drop = pickDrop(owned, Math.random(), Math.random());
+    const durationMs = options?.durationMs ?? NEUTRAL_FOCUS_MINUTES * 60 * 1000;
+    const drop = pickDrop(owned, Math.random(), Math.random(), WARDROBE_DROP_CHANCE, durationMs);
     if (!drop) return null;
     if (!drop.duplicate) {
       try {

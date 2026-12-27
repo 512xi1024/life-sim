@@ -13,7 +13,8 @@ export type FocusCompletedListener = (session: FocusSession) => void;
 /**
  * 专注服务（修改1）：任务系收藏品解锁与奖励掉落的唯一可信入口。
  * 只有番茄钟倒计时真实走完（focus.completed）才会调用；直接划掉任务不经过这里，因而不产生任何奖励。
- * 不引入可见的能量/法力数值系统——时长只作为「越久越容易出好东西」的隐藏概率权重。
+ * 不引入可见的能量/法力数值系统——单次专注时长只作为隐藏概率权重：
+ * 越久越容易掉落自己没有的或更高品级的东西（套装收藏品 / 衣橱部件 / 家具三条轨道一致）。
  */
 class FocusService {
   private listeners = new Set<FocusCompletedListener>();
@@ -80,14 +81,14 @@ class FocusService {
 
     // 1) 规则解锁（任务系规则现在只认专注会话）
     await unlockService.handleEvent({ type: "focus.completed", task, session });
-    // 2) 套装掉落（时长→稀有度隐藏权重 + 专注会话溯源）
+    // 2) 套装掉落（时长越长越容易出未拥有的 / 更高品级 + 专注会话溯源）
     await rewardService.grantTaskReward(task, Math.random, {
       durationMs: session.durationMs,
       focusSessionId: session.id,
     });
-    // 3) 衣橱掉落（同样绑定真实专注，由 App 订阅后弹 toast）
-    await wardrobeService.rollDrop();
-    // 4) 家具轨道掉落（三大类之一，约 25% 概率、只抽未拥有；可摆进房间/替换）
+    // 3) 衣橱掉落（同样绑定真实专注；时长越长越容易触发、越容易出未拥有的与限定部件；由 App 订阅后弹 toast）
+    await wardrobeService.rollDrop({ durationMs: session.durationMs });
+    // 4) 家具轨道掉落（三大类之一，25 分钟基线约 25% 概率、只抽未拥有，时长越长概率与品质越高；可摆进房间/替换）
     await furnitureService.rollDrop(session.taskId, {
       durationMs: session.durationMs,
       focusSessionId: session.id,
