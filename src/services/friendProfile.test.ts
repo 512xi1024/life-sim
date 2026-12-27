@@ -99,6 +99,102 @@ describe("friendService：模拟好友、留言与互赠纪念品", () => {
     await friendService.deleteOwnMessage(mine.id);
     expect((await friendService.getMessages("friend_zhou")).some((m) => m.id === mine.id)).toBe(false);
   });
+
+  it("自定义好友：添加、自动欢迎留言、编辑资料与校验", async () => {
+    const input = {
+      name: "  阿青  ",
+      avatarEmoji: "🐱",
+      avatarColor: "#D8A68B",
+      statusText: "  在窗边晒太阳  ",
+      bio: "  喜欢烘焙和散步  ",
+      interests: [" 烘焙 ", "散步"],
+    };
+    const created = await friendService.createFriend(input);
+    expect(created.id).toMatch(/^friend_/);
+    expect(created.custom).toBe(true);
+    expect(created.name).toBe("阿青");
+    expect(created.statusText).toBe("在窗边晒太阳");
+    expect(created.interests).toEqual(["烘焙", "散步"]);
+    expect(created.roomItems).toEqual([]);
+
+    const welcome = await friendService.getMessages(created.id);
+    expect(welcome).toHaveLength(1);
+    expect(welcome[0].from).toBe("friend");
+    expect(welcome[0].content).toContain("阿青");
+
+    // 重名（忽略首尾空白）会冲突
+    await expectAppError(friendService.createFriend({ ...input, name: " 阿青 " }), "CONFLICT");
+    // 校验失败
+    await expectAppError(friendService.createFriend({ ...input, name: "   " }), "VALIDATION_ERROR");
+    await expectAppError(friendService.createFriend({ ...input, avatarColor: "red" }), "VALIDATION_ERROR");
+    await expectAppError(
+      friendService.createFriend({ ...input, interests: Array.from({ length: 9 }, (_, i) => `t${i}`) }),
+      "VALIDATION_ERROR",
+    );
+
+    // 状态留空时使用默认文案
+    const quiet = await friendService.createFriend({
+      name: "阿木",
+      avatarEmoji: "🌿",
+      avatarColor: "#A8B99D",
+      statusText: "",
+      bio: "",
+      interests: [],
+    });
+    expect(quiet.statusText).toBe("今天也在慢慢生活");
+
+    // 编辑：保留 id 与原有留言；改成别人的名字会冲突
+    const updated = await friendService.updateFriend(created.id, {
+      name: "阿青同学",
+      avatarEmoji: "🌻",
+      avatarColor: "#8C9BB5",
+      statusText: "在看书",
+      bio: "最近在学陶艺",
+      interests: ["陶艺"],
+    });
+    expect(updated.id).toBe(created.id);
+    expect(updated.name).toBe("阿青同学");
+    expect(updated.custom).toBe(true);
+    expect(await friendService.getMessages(created.id)).toHaveLength(1);
+    await expectAppError(friendService.updateFriend(created.id, { ...input, name: "阿木" }), "CONFLICT");
+    await expectAppError(friendService.updateFriend("friend_missing", { ...input, name: "影子" }), "NOT_FOUND");
+  });
+
+  it("删除自定义好友：好友与留言一起删除，不影响其他好友、收藏品和房间摆放", async () => {
+    // 先把友谊纪念品收下并摆进房间，确认删除好友不会影响它
+    await friendService.claimGift("msg_lin_2");
+    const owned = await collectionService.getUserCollectibles();
+    const envelope = owned.find((o) => o.templateId === "c_envelope")!;
+    await roomService.placeItem({ slotId: "desk_1", collectibleId: envelope.id });
+
+    const created = await friendService.createFriend({
+      name: "小灰",
+      avatarEmoji: "🐰",
+      avatarColor: "#C58BA6",
+      statusText: "在晒太阳",
+      bio: "",
+      interests: [],
+    });
+    await friendService.postMessage(created.id, "晚上一起看星星吧");
+    expect(await friendService.getMessages(created.id)).toHaveLength(2);
+
+    await friendService.deleteFriend(created.id);
+    expect(await friendService.getFriend(created.id)).toBeNull();
+    expect(await friendService.getMessages(created.id)).toEqual([]);
+    // 其他好友及其留言不受影响
+    expect((await friendService.getFriends()).map((f) => f.id).sort()).toEqual([
+      "friend_lin",
+      "friend_mumu",
+      "friend_zhou",
+    ]);
+    expect((await friendService.getMessages("friend_lin")).some((m) => m.id === "msg_lin_2")).toBe(true);
+    // 收藏品仍在图鉴与房间里
+    expect((await collectionService.getUserCollectibles()).some((o) => o.id === envelope.id)).toBe(true);
+    expect(await roomService.getRoomItems()).toHaveLength(1);
+
+    await expectAppError(friendService.deleteFriend(created.id), "NOT_FOUND");
+    await expectAppError(friendService.deleteFriend("friend_missing"), "NOT_FOUND");
+  });
 });
 
 describe("profileService：个人档案、头像与统计", () => {

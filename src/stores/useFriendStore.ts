@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { errorMessage } from "../domain/errors";
+import type { FriendInput } from "../domain/schemas";
 import { friendService, type GiftResult } from "../services/friendService";
 import type { Friend, Message } from "../types";
 
@@ -12,6 +13,9 @@ interface FriendState {
   error: string | null;
   loadFriends: () => Promise<void>;
   loadFriend: (id: string) => Promise<void>;
+  createFriend: (input: FriendInput) => Promise<Friend>;
+  updateFriend: (id: string, input: FriendInput) => Promise<Friend>;
+  deleteFriend: (id: string) => Promise<void>;
   refreshMessages: (friendId: string) => Promise<void>;
   postMessage: (friendId: string, content: string) => Promise<void>;
   claimGift: (messageId: string) => Promise<GiftResult>;
@@ -50,6 +54,25 @@ export const useFriendStore = create<FriendState>((set, get) => ({
     } catch (error) {
       set({ messagesLoading: false, error: errorMessage(error) });
     }
+  },
+
+  createFriend: async (input) => {
+    const friend = await friendService.createFriend(input);
+    await get().loadFriends();
+    return friend;
+  },
+
+  updateFriend: async (id, input) => {
+    const friend = await friendService.updateFriend(id, input);
+    if (get().currentFriend?.id === id) set({ currentFriend: friend });
+    await get().loadFriends();
+    return friend;
+  },
+
+  deleteFriend: async (id) => {
+    await friendService.deleteFriend(id);
+    if (get().currentFriend?.id === id) set({ currentFriend: null, messages: [] });
+    await get().loadFriends();
   },
 
   refreshMessages: async (friendId) => {

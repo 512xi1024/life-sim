@@ -385,6 +385,8 @@ export interface Friend {
   statusText: string;
   interests: string[];
   roomItems: FriendRoomItem[];
+  /** 是否是自己添加的好友（缺省为内置演示好友） */
+  custom?: boolean;
   challenge?: FriendChallenge;
 }
 

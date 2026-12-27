@@ -4,6 +4,7 @@ import {
   Gift,
   LoaderCircle,
   MessageCircle,
+  Pencil,
   Send,
   Sparkles,
   Target,
@@ -16,12 +17,13 @@ import { RoomScene, type PlacedRoomEntry } from "../components/room/RoomScene";
 import { Button } from "../components/common/Button";
 import { GamePage } from "../components/layout/GamePage";
 import { EmptyState, LoadingState } from "../components/common/States";
+import { FriendFormModal } from "../components/friends/FriendFormModal";
 import { formatDateTimeLabel } from "../domain/date";
 import { errorMessage } from "../domain/errors";
 import { friendService } from "../services/friendService";
 import { useCollectionStore } from "../stores/useCollectionStore";
 import { useFriendStore } from "../stores/useFriendStore";
-import { toast } from "../stores/useUIStore";
+import { confirmAction, toast } from "../stores/useUIStore";
 import type { CollectibleTemplate, Message } from "../types";
 
 export function FriendDetailPage() {
@@ -32,6 +34,8 @@ export function FriendDetailPage() {
   const [giftTemplates, setGiftTemplates] = useState<CollectibleTemplate[]>([]);
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [giftingId, setGiftingId] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const friend = useFriendStore((s) => s.currentFriend);
   const messages = useFriendStore((s) => s.messages);
@@ -144,6 +148,26 @@ export function FriendDetailPage() {
     }
   };
 
+  const handleDeleteFriend = async () => {
+    if (!friend || !id || deleting) return;
+    const ok = await confirmAction({
+      title: `删除好友「${friend.name}」？`,
+      message: "好友资料和你们之间的留言会一起删除；收藏品、展示柜和房间布置不受影响。",
+      confirmLabel: "删除好友",
+      danger: true,
+    });
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      await useFriendStore.getState().deleteFriend(friend.id);
+      toast.success(`已删除好友「${friend.name}」`);
+      navigate("/friends");
+    } catch (err) {
+      toast.error(errorMessage(err));
+      setDeleting(false);
+    }
+  };
+
   return (
     <GamePage
       tone="#f3d5e6"
@@ -186,7 +210,9 @@ export function FriendDetailPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <h2 className="font-serif text-[20px] font-bold leading-tight text-ink">{friend.name}</h2>
-                        <span className="chip chip-sage">演示好友</span>
+                        <span className={friend.custom ? "chip chip-sage" : "chip chip-outline"}>
+                          {friend.custom ? "我的好友" : "演示好友"}
+                        </span>
                       </div>
                       <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{friend.bio}</p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -195,6 +221,25 @@ export function FriendDetailPage() {
                             {interest}
                           </span>
                         ))}
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Button variant="soft" size="sm" onClick={() => setEditOpen(true)}>
+                          <Pencil size={14} aria-hidden />
+                          编辑资料
+                        </Button>
+                        <Button
+                          variant="danger-ghost"
+                          size="sm"
+                          disabled={deleting}
+                          onClick={() => void handleDeleteFriend()}
+                        >
+                          {deleting ? (
+                            <LoaderCircle size={14} className="animate-spin" aria-hidden />
+                          ) : (
+                            <Trash2 size={14} aria-hidden />
+                          )}
+                          删除好友
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -438,6 +483,10 @@ export function FriendDetailPage() {
           )}
         </div>
       </div>
+
+      {friend && (
+        <FriendFormModal open={editOpen} onClose={() => setEditOpen(false)} friend={friend} />
+      )}
     </GamePage>
   );
 }

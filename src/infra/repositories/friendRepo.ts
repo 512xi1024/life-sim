@@ -11,6 +11,12 @@ export const friendRepo = {
   async putFriend(friend: Friend): Promise<void> {
     await getDb().friends.put(friend);
   },
+  async deleteFriend(id: string): Promise<void> {
+    await getDb().friends.delete(id);
+  },
+  async deleteMessagesByFriend(friendId: string): Promise<void> {
+    await getDb().messages.where("friendId").equals(friendId).delete();
+  },
   async listMessages(friendId?: string): Promise<Message[]> {
     const rows = friendId
       ? await getDb().messages.where("friendId").equals(friendId).toArray()

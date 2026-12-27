@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
-import { ChevronRight, Gift, Home, Sparkles, Users } from "lucide-react";
-import { useEffect } from "react";
+import { ChevronRight, Gift, Home, Sparkles, UserPlus, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GamePage } from "../components/layout/GamePage";
 import { EmptyState, ErrorState, LoadingState } from "../components/common/States";
+import { FriendFormModal } from "../components/friends/FriendFormModal";
 import { useFriendStore } from "../stores/useFriendStore";
 import { useCollectionStore } from "../stores/useCollectionStore";
 
@@ -13,6 +14,7 @@ export function FriendsPage() {
   const loading = useFriendStore((s) => s.loading);
   const error = useFriendStore((s) => s.error);
   const templates = useCollectionStore((s) => s.templates);
+  const [addOpen, setAddOpen] = useState(false);
 
   useEffect(() => {
     void useFriendStore.getState().loadFriends();
@@ -28,7 +30,13 @@ export function FriendsPage() {
       tone="#f3d5e6"
       icon="/ui/home/friends.webp"
       title="好友与拜访"
-      subtitle="这里的好友是内置的演示角色，用来体验互赠纪念品和参观房间"
+      subtitle="演示好友和你自己添加的朋友都在这里，一起互赠纪念品、参观房间吧"
+      actions={
+        <button type="button" className="qp-btn yellow" onClick={() => setAddOpen(true)}>
+          <UserPlus size={17} aria-hidden />
+          添加好友
+        </button>
+      }
     >
       <div className="qp-scroll gp-scroll">
         <div className="gp-inner">
@@ -37,8 +45,9 @@ export function FriendsPage() {
               <Users size={22} aria-hidden />
             </div>
             <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-ink-soft">
-              好友、留言和挑战都是本地模拟数据，不需要联网或注册账号。去好友家串门可以看到对方房间的布置；
-              留言里附带友谊类纪念品时，收下或送出都会把纪念品存进你的收藏图鉴，之后可以摆进自己的房间。
+              好友、留言和挑战都是本地模拟数据，不需要联网或注册账号。点击右上角「添加好友」写下你自己的朋友，
+              也能随时编辑或删除；去好友家串门可以看到对方房间的布置。留言里附带友谊类纪念品时，
+              收下或送出都会把纪念品存进你的收藏图鉴，之后可以摆进自己的房间。
             </p>
           </div>
 
@@ -51,7 +60,7 @@ export function FriendsPage() {
               <EmptyState
                 icon={<Users size={24} aria-hidden />}
                 title="还没有好友"
-                description="演示好友由初始化数据提供；如果你清空过数据，可以重新初始化或导入备份。"
+                description="点击右上角「添加好友」，写下第一位朋友吧。"
               />
             </div>
           )}
@@ -82,9 +91,13 @@ export function FriendsPage() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
                       <span className="truncate font-serif text-[18px] font-bold text-ink">{friend.name}</span>
-                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-sage-soft px-2 py-0.5 text-[10.5px] font-semibold text-forest-deep">
-                        <Home size={10} aria-hidden />
-                        可拜访
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
+                          friend.custom ? "bg-sage-soft text-forest-deep" : "bg-paper-deep/80 text-ink-soft"
+                        }`}
+                      >
+                        {friend.custom ? <Sparkles size={10} aria-hidden /> : <Home size={10} aria-hidden />}
+                        {friend.custom ? "我的好友" : "演示好友"}
                       </span>
                     </span>
                     <span className="mt-0.5 block truncate text-[12px] text-ink-soft">{friend.statusText}</span>
@@ -128,6 +141,12 @@ export function FriendsPage() {
           </div>
         </div>
       </div>
+
+      <FriendFormModal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onSaved={(friend) => navigate(`/friends/${friend.id}`)}
+      />
     </GamePage>
   );
 }

@@ -237,6 +237,23 @@ export const friendSchema = z.object({
     .optional(),
 });
 
+/** 添加 / 编辑好友时的表单输入 */
+export const friendInputSchema = z.object({
+  name: z.string().trim().min(1, "请填写好友昵称").max(24, "昵称不能超过 24 个字符"),
+  avatarEmoji: z.string().trim().min(1, "请选择一个头像").max(8, "头像最多可填 8 个字符"),
+  avatarColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "头像颜色格式不正确（如 #D8A68B）"),
+  statusText: z.string().trim().max(40, "状态不能超过 40 个字符"),
+  bio: z.string().trim().max(200, "简介不能超过 200 个字符"),
+  interests: z
+    .array(z.string().trim().min(1, "兴趣标签不能为空").max(16, "单个兴趣标签不能超过 16 个字符"))
+    .max(8, "兴趣标签最多 8 个"),
+});
+
+export type FriendInput = z.infer<typeof friendInputSchema>;
+
 export const backupSchema = z.object({
   format: z.literal("life-sim-backup"),
   appVersion: z.string(),

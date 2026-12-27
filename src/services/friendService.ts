@@ -3,6 +3,7 @@ import { createId, nowIso } from "../domain/id";
 import { getDb } from "../infra/db";
 import { collectionRepo } from "../infra/repositories/collectionRepo";
 import { friendRepo } from "../infra/repositories/friendRepo";
+import { friendInputSchema, parseWithSchema, type FriendInput } from "../domain/schemas";
 import type { CollectibleTemplate, Friend, Message, UserCollectible } from "../types";
 import { collectionService } from "./collectionService";
 
@@ -21,6 +22,68 @@ export const friendService = {
 
   async getFriend(id: string): Promise<Friend | null> {
     return (await friendRepo.getFriend(id)) ?? null;
+  },
+
+  /** 添加一位自己的好友（本地好友资料），并自动生成一条欢迎留言 */
+  async createFriend(input: FriendInput): Promise<Friend> {
+    const data = parseWithSchema(friendInputSchema, input);
+    const existing = await friendRepo.listFriends();
+    if (existing.some((f) => f.name.trim().toLowerCase() === data.name.toLowerCase())) {
+      throw new AppError("CONFLICT", `已经有一位叫「${data.name}」的好友了，换个称呼吧`);
+    }
+    const friend: Friend = {
+      id: createId("friend"),
+      name: data.name,
+      avatarColor: data.avatarColor,
+      avatarEmoji: data.avatarEmoji,
+      bio: data.bio,
+      statusText: data.statusText || "今天也在慢慢生活",
+      interests: data.interests,
+      roomItems: [],
+      custom: true,
+    };
+    await friendRepo.putFriend(friend);
+    await friendRepo.addMessage({
+      id: createId("msg"),
+      friendId: friend.id,
+      from: "friend",
+      content: `嗨，我是${friend.name}！很高兴认识你，常来我的小屋坐坐吧～`,
+      createdAt: nowIso(),
+    });
+    return friend;
+  },
+
+  /** 编辑好友资料（保留好友的房间陈列、挑战与留言） */
+  async updateFriend(id: string, input: FriendInput): Promise<Friend> {
+    const existing = await friendRepo.getFriend(id);
+    if (!existing) throw new AppError("NOT_FOUND", "好友不存在");
+    const data = parseWithSchema(friendInputSchema, input);
+    const others = await friendRepo.listFriends();
+    if (others.some((f) => f.id !== id && f.name.trim().toLowerCase() === data.name.toLowerCase())) {
+      throw new AppError("CONFLICT", `已经有一位叫「${data.name}」的好友了，换个称呼吧`);
+    }
+    const updated: Friend = {
+      ...existing,
+      name: data.name,
+      avatarColor: data.avatarColor,
+      avatarEmoji: data.avatarEmoji,
+      bio: data.bio,
+      statusText: data.statusText,
+      interests: data.interests,
+    };
+    await friendRepo.putFriend(updated);
+    return updated;
+  },
+
+  /** 删除好友及其全部留言（同一次事务，收藏与房间布置不受影响） */
+  async deleteFriend(id: string): Promise<void> {
+    const existing = await friendRepo.getFriend(id);
+    if (!existing) throw new AppError("NOT_FOUND", "好友不存在");
+    const database = getDb();
+    await database.transaction("rw", [database.friends, database.messages], async () => {
+      await friendRepo.deleteMessagesByFriend(id);
+      await friendRepo.deleteFriend(id);
+    });
   },
 
   async getMessages(friendId: string): Promise<Message[]> {
