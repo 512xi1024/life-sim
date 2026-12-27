@@ -10,9 +10,9 @@ import { expectAppError } from "../test/helpers";
 describe("collectionService：收藏图鉴与解锁记录", () => {
   it("内置模板与规则完整，未获得时详情包含规则进度", async () => {
     const templates = await collectionService.getTemplates();
-    // 16 个基础模板 + 16 个奖励套装藏品（鸟类/花卉/星辰/时光卡各 4）+ 6 件家具 = 38
-    expect(templates).toHaveLength(38);
-    expect(new Set(templates.map((t) => t.id)).size).toBe(38);
+    // 16 个基础模板 + 16 个奖励套装藏品（鸟类/花卉/星辰/时光卡各 4）+ 9 件家具 = 41
+    expect(templates).toHaveLength(41);
+    expect(new Set(templates.map((t) => t.id)).size).toBe(41);
     const rules = await collectionService.getRules();
     expect(rules).toHaveLength(13);
 
@@ -98,11 +98,11 @@ describe("roomService：房间摆放", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ slotId: "desk_1", collectibleId: mug.id });
 
-    // 同一收藏品换到架子：只是移动，不产生第二条记录
-    await roomService.placeItem({ slotId: "shelf_1", collectibleId: mug.id });
+    // 同一收藏品换到另一处台面：只是移动，不产生第二条记录
+    await roomService.placeItem({ slotId: "desk_2", collectibleId: mug.id });
     items = await roomService.getRoomItems();
     expect(items).toHaveLength(1);
-    expect(items[0].slotId).toBe("shelf_1");
+    expect(items[0].slotId).toBe("desk_2");
 
     // 台灯放桌面
     await roomService.placeItem({ slotId: "desk_1", collectibleId: lamp.id });
@@ -169,10 +169,57 @@ describe("roomService：房间摆放", () => {
     expect(await collectionService.getUserCollectibles()).toHaveLength(1);
 
     // 再次摆放，然后用 deleteCollectibleRecord 移除图鉴记录 → 房间摆放也被收回
-    await collectionService.placeCollectible(mug.id, "shelf_2");
+    await collectionService.placeCollectible(mug.id, "desk_2");
     expect(await roomService.getRoomItems()).toHaveLength(1);
     await collectionService.deleteCollectibleRecord(mug.id);
     expect(await roomService.getRoomItems()).toHaveLength(0);
     expect(await collectionService.getUserCollectibles()).toHaveLength(0);
+  });
+
+  it("整份保存布置：按草稿整体替换，校验失败不改动已有摆放，空草稿清空房间", async () => {
+    const mug = await collectionService.obtainCollectible("c_mug", { sourceType: "manual" });
+    const lamp = await collectionService.obtainCollectible("c_lamp", { sourceType: "manual" });
+    const chair = await collectionService.obtainCollectible("c_furn_chair", { sourceType: "manual" });
+    await roomService.placeItem({ slotId: "desk_1", collectibleId: mug.id });
+
+    await roomService.saveLayout([
+      { slotId: "desk_2", collectibleId: mug.id },
+      { slotId: "desk_1", collectibleId: lamp.id },
+      { slotId: "floor_1", collectibleId: chair.id },
+    ]);
+    const saved = await roomService.getRoomItems();
+    expect(saved.map((item) => item.slotId).sort()).toEqual(["desk_1", "desk_2", "floor_1"]);
+
+    // 同一件收藏品出现在两个展示位 → 校验失败，已有布置保持不变
+    await expectAppError(
+      roomService.saveLayout([
+        { slotId: "desk_1", collectibleId: mug.id },
+        { slotId: "desk_2", collectibleId: mug.id },
+      ]),
+      "VALIDATION_ERROR",
+    );
+    // 展示位类型不匹配
+    await expectAppError(
+      roomService.saveLayout([{ slotId: "desk_1", collectibleId: chair.id }]),
+      "SLOT_MISMATCH",
+    );
+    // 未获得 / 不存在的展示位
+    await expectAppError(
+      roomService.saveLayout([{ slotId: "floor_2", collectibleId: "uc_missing" }]),
+      "NOT_OBTAINED",
+    );
+    await expectAppError(
+      roomService.saveLayout([{ slotId: "missing_slot", collectibleId: mug.id }]),
+      "VALIDATION_ERROR",
+    );
+    expect((await roomService.getRoomItems()).map((item) => item.slotId).sort()).toEqual([
+      "desk_1",
+      "desk_2",
+      "floor_1",
+    ]);
+
+    // 空草稿 = 清空房间
+    await roomService.saveLayout([]);
+    expect(await roomService.getRoomItems()).toHaveLength(0);
   });
 });

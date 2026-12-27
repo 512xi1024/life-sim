@@ -34,7 +34,33 @@ export const REWARD_SETS: RewardSet[] = [
     accent: "#C9A66B",
     iconAssetKey: "icon.cards",
   },
+  {
+    id: "set_furniture",
+    name: "小屋家具",
+    templateIds: [
+      "c_furn_desk",
+      "c_furn_chair",
+      "c_furn_chair2",
+      "c_furn_chair3",
+      "c_furn_table",
+      "c_furn_bed",
+      "c_furn_window",
+      "c_furn_vase",
+      "c_furn_books",
+    ],
+    accent: "#B07E4F",
+    iconAssetKey: "furniture.showcase",
+  },
 ];
+
+/** 收藏图鉴 / 任务奖励选择器 / 房间侧边栏共用的套装分组名 */
+export const REWARD_SET_LABELS: Record<string, string> = {
+  set_birds: "鸟类组",
+  set_flowers: "花卉组",
+  set_stars: "星光组",
+  set_cards: "时光收藏卡",
+  set_furniture: "家具组",
+};
 
 export function getRewardSet(id?: string): RewardSet | undefined {
   if (!id) return undefined;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, Lock, Scissors, Shirt, Smile, X } from "lucide-react";
+import { Check, Lock, Save, Scissors, Shirt, Smile, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
   FACES,
@@ -7,6 +7,7 @@ import {
   OUTFITS,
   renderAvatar,
   renderPartPreview,
+  type AvatarConfig,
 } from "../assets/avatarArt";
 import { errorMessage } from "../domain/errors";
 import { sound } from "../services/soundService";
@@ -33,14 +34,27 @@ interface Option {
   preview: string;
 }
 
-/** 换装间（Figma「打扮伙伴」）：左侧大立绘，右侧衣橱三分类。 */
+/** 判断两个造型在换装三个部位上是否一致 */
+function sameLook(a: AvatarConfig, b: AvatarConfig) {
+  return a.hairStyle === b.hairStyle && a.face === b.face && a.outfit === b.outfit;
+}
+
+/** 换装间（Figma「打扮伙伴」）：左侧大立绘，右侧衣橱三分类；点选只改预览，点「保存」才写入。 */
 export function DressUpPage() {
   const navigate = useNavigate();
   const config = useAvatarStore((s) => s.config);
-  const equip = useAvatarStore((s) => s.equip);
+  const save = useAvatarStore((s) => s.save);
   const [tab, setTab] = useState<EquipKind>("hairStyle");
   const [ownedIds, setOwnedIds] = useState<string[]>([]);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<AvatarConfig>(config);
+  const [saving, setSaving] = useState(false);
+
+  // 存档里的当前造型变化（初始化完成 / 保存成功）时，预览同步到最新
+  useEffect(() => {
+    setDraft(config);
+  }, [config]);
+
+  const dirty = useMemo(() => !sameLook(draft, config), [draft, config]);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +74,7 @@ export function DressUpPage() {
     };
   }, []);
 
-  const avatarUrl = useMemo(() => renderAvatar(config, 563), [config]);
+  const avatarUrl = useMemo(() => renderAvatar(draft, 563), [draft]);
 
   // 旧 Q 版掉落 id 可能还留在存档里，只统计当前掉落池内的部件
   const ownedDropCount = useMemo(
@@ -76,7 +90,7 @@ export function DressUpPage() {
         id: p.id,
         name: p.name,
         locked: isLocked("hairStyle", p.id),
-        preview: renderPartPreview("hairStyle", p.id, config),
+        preview: renderPartPreview("hairStyle", p.id, draft),
       }));
     }
     if (tab === "face") {
@@ -84,41 +98,61 @@ export function DressUpPage() {
         id: p.id,
         name: p.name,
         locked: isLocked("face", p.id),
-        preview: renderPartPreview("face", p.id, config),
+        preview: renderPartPreview("face", p.id, draft),
       }));
     }
     return OUTFITS.map((p) => ({
       id: p.id,
       name: p.name,
       locked: isLocked("outfit", p.id),
-      preview: renderPartPreview("outfit", p.id, config),
+      preview: renderPartPreview("outfit", p.id, draft),
     }));
-  }, [tab, config, ownedIds]);
+  }, [tab, draft, ownedIds]);
 
   const currentNames = useMemo(() => {
-    const hairStyle = HAIR_STYLES.find((p) => p.id === config.hairStyle)?.name ?? config.hairStyle;
-    const face = FACES.find((p) => p.id === config.face)?.name ?? config.face;
-    const outfit = OUTFITS.find((p) => p.id === config.outfit)?.name ?? config.outfit;
+    const hairStyle = HAIR_STYLES.find((p) => p.id === draft.hairStyle)?.name ?? draft.hairStyle;
+    const face = FACES.find((p) => p.id === draft.face)?.name ?? draft.face;
+    const outfit = OUTFITS.find((p) => p.id === draft.outfit)?.name ?? draft.outfit;
     return { hairStyle, face, outfit };
-  }, [config]);
+  }, [draft]);
 
-  const handlePick = async (option: Option) => {
+  const handlePick = (option: Option) => {
     if (option.locked) {
       sound.play("click");
       toast.info(`「${option.name}」还没有解锁——完成任务有机会掉落它`);
       return;
     }
-    if (busyId) return;
-    setBusyId(option.id);
+    if (draft[tab] === option.id) {
+      sound.play("click");
+      return;
+    }
+    setDraft((prev) => ({ ...prev, [tab]: option.id }));
+    sound.play("toggle");
+  };
+
+  const handleSave = async () => {
+    if (saving) return;
+    if (!dirty) {
+      toast.info("造型没有新的改动");
+      return;
+    }
+    setSaving(true);
     try {
-      await equip(tab, option.id);
-      sound.play("toggle");
-      toast.success(`换上了「${option.name}」`);
+      await save({ ...draft });
+      sound.play("complete");
+      toast.success("新的造型已保存");
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {
-      setBusyId(null);
+      setSaving(false);
     }
+  };
+
+  const handleExit = () => {
+    if (saving) return;
+    if (dirty) toast.info("已放弃未保存的造型改动");
+    sound.play("click");
+    navigate("/");
   };
 
   return (
@@ -145,17 +179,26 @@ export function DressUpPage() {
                 />
               </div>
             </div>
-            <button
-              type="button"
-              className="du-close"
-              aria-label="回到我的小屋"
-              onClick={() => {
-                sound.play("click");
-                navigate("/");
-              }}
-            >
-              <X size={24} strokeWidth={2.6} aria-hidden />
-            </button>
+            <div className="du-head-actions">
+              <button
+                type="button"
+                className="du-save"
+                onClick={() => void handleSave()}
+                disabled={saving || !dirty}
+                aria-label="保存造型"
+              >
+                <Save size={20} strokeWidth={2.4} aria-hidden />
+                <span>{saving ? "保存中…" : "保存"}</span>
+              </button>
+              <button
+                type="button"
+                className="du-close"
+                aria-label="回到我的小屋"
+                onClick={handleExit}
+              >
+                <X size={24} strokeWidth={2.6} aria-hidden />
+              </button>
+            </div>
           </div>
 
           <div className="du-tabs" role="tablist" aria-label="换装部位">
@@ -179,7 +222,7 @@ export function DressUpPage() {
 
           <div className="du-grid" role="tabpanel" aria-label={`${TABS.find((t) => t.kind === tab)?.label}选项`}>
             {options.map((option) => {
-              const worn = config[tab] === option.id;
+              const worn = draft[tab] === option.id;
               return (
                 <button
                   key={option.id}
@@ -191,7 +234,7 @@ export function DressUpPage() {
                   )}
                   aria-pressed={worn}
                   title={option.locked ? `${option.name} · 掉落` : option.name}
-                  onClick={() => void handlePick(option)}
+                  onClick={() => handlePick(option)}
                 >
                   {option.locked ? (
                     <span className="du-option-lock-icon" aria-hidden>
@@ -214,7 +257,7 @@ export function DressUpPage() {
           </div>
 
           <div className="du-current" aria-live="polite">
-            <b>当前装备</b>
+            <b>{dirty ? "预览造型" : "当前装备"}</b>
             <span>
               {currentNames.hairStyle} · {currentNames.face} ·{" "}
               {currentNames.outfit}

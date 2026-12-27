@@ -340,7 +340,7 @@ describe("profileService：个人档案、头像与统计", () => {
       projectsPaused: 0,
       projectsArchived: 1,
       nodesExplored: 0,
-      templatesTotal: 38,
+      templatesTotal: 41,
     });
     // 4 条瞬间触发电影票根/手绘地图/旧相机，归档项目触发落成纪念碑
     const ownedIds = (await collectionService.getUserCollectibles()).map((o) => o.templateId).sort();

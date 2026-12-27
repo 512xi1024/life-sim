@@ -9,6 +9,7 @@ import { JournalOverlay } from "../components/room/JournalOverlay";
 import { NotebookOverlay } from "../components/room/NotebookOverlay";
 import { PhotoWallOverlay } from "../components/room/PhotoWallOverlay";
 import { RoomOverlay } from "../components/room/RoomOverlay";
+import { buildPlacedEntries, RoomScene } from "../components/room/RoomScene";
 import { todayKey } from "../domain/date";
 import { errorMessage } from "../domain/errors";
 import { normalizeDragOrder, useDragSort } from "../hooks/useDragSort";
@@ -19,10 +20,11 @@ import { useCollectionStore } from "../stores/useCollectionStore";
 import { useAvatarStore } from "../stores/useAvatarStore";
 import { useMomentStore } from "../stores/useMomentStore";
 import { useProjectStore } from "../stores/useProjectStore";
+import { useRoomStore } from "../stores/useRoomStore";
 import { useTaskStore } from "../stores/useTaskStore";
 import { toast } from "../stores/useUIStore";
 import { useUserStore } from "../stores/useUserStore";
-import { TASK_CATEGORY_LABELS, type Task } from "../types";
+import { TASK_CATEGORY_LABELS, type RoomLayer, type Task } from "../types";
 import "../styles/home-hud.css";
 
 /** 小魔女每日励志话语：按天轮换，温柔陪伴、不施压 */
@@ -123,9 +125,26 @@ export function HomePage() {
   // 首页角色造型与「打扮伙伴」绑定：换装后 store 更新，首页立绘立即跟着换
   const avatarConfig = useAvatarStore((s) => s.config);
   const heroSrc = useMemo(() => renderAvatar(avatarConfig), [avatarConfig]);
+  // 房间布置与首页共用 roomItems；窄屏用 contain 完整展示房间（热点不被裁掉），宽屏铺满当底图
+  const roomItems = useRoomStore((s) => s.items);
+  const homePlaced = useMemo(
+    () => buildPlacedEntries(roomItems, owned, templates),
+    [roomItems, owned, templates],
+  );
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches,
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 900px)");
+    const onChange = () => setNarrow(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     void useCollectionStore.getState().load();
+    void useRoomStore.getState().load();
     void useTaskStore.getState().loadForDate(today).catch(() => undefined);
     void useMomentStore.getState().load({});
     if (useProjectStore.getState().projects.length === 0) {
@@ -205,6 +224,18 @@ export function HomePage() {
     setSoundMenuOpen(false);
     setQuestOpen(false);
     navigate(path);
+  };
+
+  // 首页即房间场景：点背景里的家具热点 → 打开对应浮层或页面
+  const handleRoomLayerClick = (layer: RoomLayer) => {
+    if (layer.overlay) {
+      sound.play("open");
+      setSoundMenuOpen(false);
+      setQuestOpen(false);
+      setSceneOverlay(layer.overlay);
+      return;
+    }
+    if (layer.route) go(layer.route);
   };
 
   const handleToggleTask = async (task: Task) => {
@@ -348,16 +379,15 @@ export function HomePage() {
 
   return (
     <div className="hh-home">
-      <div className="hh-backdrop" aria-hidden>
-        <img src="/ui/home/bg-cottage.webp" alt="" draggable={false} />
+      <div className="hh-room-scene">
+        <RoomScene
+          placed={homePlaced}
+          mode="home"
+          fit={narrow ? "contain" : "cover"}
+          heroSrc={heroSrc}
+          onFurnitureClick={handleRoomLayerClick}
+        />
       </div>
-      <img
-        className="hh-hero-character"
-        src={heroSrc}
-        alt=""
-        draggable={false}
-        aria-hidden
-      />
       <p className="hh-sr-only" role="status" aria-live="polite" aria-atomic="true">
         {dragSort.liveMessage}
       </p>

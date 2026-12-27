@@ -337,7 +337,8 @@ export type RoomLayerType =
 export interface RoomLayer {
   id: string;
   type: RoomLayerType;
-  assetKey: string;
+  /** 家具美术资源键；hotspot 热点层可省略（直接使用背景图中的家具） */
+  assetKey?: string;
   x: number;
   y: number;
   width: number;
@@ -350,6 +351,8 @@ export interface RoomLayer {
   overlay?: RoomLayerOverlay;
   /** 可替换：允许摆放收藏品 */
   replaceable?: boolean;
+  /** 背景图里已有的家具热点：不渲染贴图，只显示可点击的高亮区域 */
+  hotspot?: boolean;
   label?: string;
 }
 

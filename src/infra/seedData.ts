@@ -74,7 +74,10 @@ export const SEED_TEMPLATES: CollectibleTemplate[] = [
   tpl("c_card_perseverance", "坚持卡·登高阶梯", "special", "走得慢没关系，每一步都在靠近那面小旗。", ["wall", "shelf"], "限定", "#A8B99D"),
   /* ---- 家具类收藏品：专注完成时按概率掉落，可摆进房间展示位/替换（无解锁规则） ---- */
   tpl("c_furn_desk", "木质书桌", "furniture", "一张扎实的木桌，摊开书本或摆上电脑，就是每天安坐角落的一方专注。", ["desk"], "珍贵", "#B07E4F"),
-  tpl("c_furn_chair", "软垫椅", "furniture", "软软的椅垫接住疲惫，坐下去的那一刻，呼吸就慢了下来。", ["floor"], "普通", "#C98F6B"),
+  tpl("c_furn_chair", "软垫圆凳", "furniture", "软软的椅垫接住疲惫，坐下去的那一刻，呼吸就慢了下来。", ["floor"], "普通", "#C98F6B"),
+  tpl("c_furn_chair2", "矮脚木凳", "furniture", "矮矮的木凳不抢位置，谁来坐一会儿都刚刚好。", ["floor"], "普通", "#B98A63"),
+  tpl("c_furn_chair3", "三脚圆凳", "furniture", "三条腿站得稳稳的，像一个不太会倒的小小心愿。", ["floor"], "普通", "#A97B55"),
+  tpl("c_furn_table", "矮木桌", "furniture", "一张低低的木桌，放得下茶壶、书页，还有慢慢聊的下午。", ["floor"], "珍贵", "#B88C5E"),
   tpl("c_furn_bed", "温暖小床", "furniture", "再晚也有一张床收留你，把一天的辛苦都叠好放整齐。", ["floor"], "珍贵", "#9FB3A8"),
   tpl("c_furn_window", "木格窗", "furniture", "木格窗把四季框成画，阳光好的时候，整面墙都是暖的。", ["window"], "珍贵", "#8FA7B8"),
   tpl("c_furn_vase", "青瓷花瓶", "furniture", "插一枝当季的花，空着也好看，是给桌角的一点留白。", ["desk", "shelf"], "普通", "#A8B99D"),

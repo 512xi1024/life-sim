@@ -3,13 +3,46 @@ import { Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getArtwork } from "../../assets/artwork";
 import { ROOM_SCENE, ROOM_SLOT_Z } from "../../domain/scene";
-import { ROOM_BASE_HEIGHT, ROOM_BASE_WIDTH, type RoomLayer, type RoomSlot } from "../../types";
+import {
+  ROOM_BASE_HEIGHT,
+  ROOM_BASE_WIDTH,
+  type CollectibleTemplate,
+  type RoomLayer,
+  type RoomSlot,
+  type UserCollectible,
+} from "../../types";
 
 export interface PlacedRoomEntry {
   slotId: string;
   templateId: string;
   name: string;
   imageUrl: string;
+}
+
+/**
+ * 由 roomItems（或草稿里的 {slotId, collectibleId} 列表）与已获得收藏品、模板表
+ * 构造房间渲染用的摆放列表；找不到对应收藏品/模板的记录会被忽略。
+ */
+export function buildPlacedEntries(
+  items: Array<{ slotId: string; collectibleId: string }>,
+  owned: UserCollectible[],
+  templates: CollectibleTemplate[],
+): PlacedRoomEntry[] {
+  const templateMap = new Map(templates.map((t) => [t.id, t]));
+  const ownedMap = new Map(owned.map((o) => [o.id, o]));
+  const result: PlacedRoomEntry[] = [];
+  for (const item of items) {
+    const uc = ownedMap.get(item.collectibleId);
+    const template = uc ? templateMap.get(uc.templateId) : undefined;
+    if (!template) continue;
+    result.push({
+      slotId: item.slotId,
+      templateId: template.id,
+      name: template.name,
+      imageUrl: template.imageUrl,
+    });
+  }
+  return result;
 }
 
 interface RoomSceneProps {
@@ -20,6 +53,17 @@ interface RoomSceneProps {
   onPlacedClick?: (slot: RoomSlot, entry: PlacedRoomEntry) => void;
   /** 每次自增都会让房间给出一次「庆祝」反应（完成任务、摆放收藏品时用） */
   celebrate?: number;
+  /**
+   * 画面适配方式：contain（完整显示，默认）/ cover（铺满容器，超出裁切；首页当底图时用）。
+   * cover 下若容器比例与 16:9 不同，画面会居中裁切。
+   */
+  fit?: "contain" | "cover";
+  /** 首页等场景叠加的实时角色立绘（与「打扮伙伴」同源的 renderAvatar 输出） */
+  heroSrc?: string;
+  /** 拖拽收藏品时可放入的展示位 id（高亮提示） */
+  compatibleSlotIds?: string[];
+  /** 拖拽悬停目标：ok=false 表示该展示位类型不匹配，红色提示 */
+  dropTarget?: { slotId: string; ok: boolean } | null;
 }
 
 type DayPhase = "morning" | "noon" | "dusk" | "night";
@@ -82,6 +126,10 @@ export function RoomScene({
   onEmptySlotClick,
   onPlacedClick,
   celebrate = 0,
+  fit = "contain",
+  heroSrc,
+  compatibleSlotIds,
+  dropTarget,
 }: RoomSceneProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState({ width: 0, height: 0 });
@@ -96,17 +144,19 @@ export function RoomScene({
         setFrame({ width: 0, height: 0 });
         return;
       }
-      const scale = Math.min(rect.width / ROOM_BASE_WIDTH, rect.height / ROOM_BASE_HEIGHT);
+      const scaleX = rect.width / ROOM_BASE_WIDTH;
+      const scaleY = rect.height / ROOM_BASE_HEIGHT;
+      const scale = fit === "cover" ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
       setFrame({
-        width: Math.max(1, Math.floor(ROOM_BASE_WIDTH * scale)),
-        height: Math.max(1, Math.floor(ROOM_BASE_HEIGHT * scale)),
+        width: Math.max(1, Math.ceil(ROOM_BASE_WIDTH * scale)),
+        height: Math.max(1, Math.ceil(ROOM_BASE_HEIGHT * scale)),
       });
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, []);
+  }, [fit]);
 
   // 每分钟检查一次，跨过时间边界时自动换光
   useEffect(() => {
@@ -124,6 +174,8 @@ export function RoomScene({
     () => [...ROOM_SCENE.layers].sort((a, b) => a.zIndex - b.zIndex),
     [],
   );
+
+  const compatible = useMemo(() => new Set(compatibleSlotIds ?? []), [compatibleSlotIds]);
 
   return (
     <div ref={stageRef} className="room-stage">
@@ -145,6 +197,26 @@ export function RoomScene({
 
           {sortedLayers.map((layer) => {
             const style = rect(layer.x, layer.y, layer.width, layer.height, layer.zIndex);
+
+            // 热点层：家具画在背景图里，只渲染一块透明可点击区域和悬停标签
+            if (layer.hotspot) {
+              if (!(layer.interactive && mode === "home" && onFurnitureClick)) return null;
+              return (
+                <motion.button
+                  key={layer.id}
+                  type="button"
+                  className="room-layer room-furniture room-hotspot"
+                  style={style}
+                  onClick={() => onFurnitureClick(layer)}
+                  whileTap={{ scale: 0.97 }}
+                  aria-label={`${layer.label ?? "家具"}${layer.route ? "，点击进入" : ""}`}
+                >
+                  {layer.label && <span className="room-furniture-label">{layer.label}</span>}
+                </motion.button>
+              );
+            }
+
+            if (!layer.assetKey) return null;
             const src = getArtwork(layer.assetKey);
             const idleClass =
               layer.id === "character"
@@ -205,10 +277,30 @@ export function RoomScene({
             );
           })}
 
+          {heroSrc && (
+            <img
+              className="room-layer room-hero"
+              src={heroSrc}
+              alt=""
+              aria-hidden
+              draggable={false}
+              style={rect(960, 330, 480, 640, 7)}
+            />
+          )}
+
           {ROOM_SCENE.slots.map((slot) => {
             const entry = placedBySlot.get(slot.id);
             const z = ROOM_SLOT_Z[slot.id] ?? 30;
             const style = rect(slot.x, slot.y, slot.width, slot.height, z);
+            const slotClass = `room-slot${
+              compatible.has(slot.id) ? " is-compatible" : ""
+            }${
+              dropTarget?.slotId === slot.id
+                ? dropTarget.ok
+                  ? " is-drop-ok"
+                  : " is-drop-bad"
+                : ""
+            }`;
 
             if (!entry) {
               if (!onEmptySlotClick) return null;
@@ -216,8 +308,9 @@ export function RoomScene({
                 <motion.button
                   key={slot.id}
                   type="button"
-                  className="room-slot"
+                  className={slotClass}
                   style={style}
+                  data-slot-id={slot.id}
                   onClick={() => onEmptySlotClick(slot)}
                   whileTap={{ scale: 0.92 }}
                   whileHover={{ scale: 1.06 }}
@@ -234,8 +327,9 @@ export function RoomScene({
               <motion.button
                 key={slot.id}
                 type="button"
-                className="room-slot is-placed"
+                className={`${slotClass} is-placed${onPlacedClick ? "" : " is-passive"}`}
                 style={style}
+                data-slot-id={slot.id}
                 onClick={() => onPlacedClick?.(slot, entry)}
                 whileTap={onPlacedClick ? { scale: 0.92 } : undefined}
                 whileHover={onPlacedClick ? { scale: 1.08 } : undefined}

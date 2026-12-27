@@ -114,9 +114,9 @@ describe("exportService：ZIP 备份导出与导入", () => {
     expect(restoredOwned.map((o) => o.templateId)).toEqual(["c_envelope"]);
 
     // 导入后自动补齐内置模板/好友，不产生重复
-    expect(await collectionService.getTemplates()).toHaveLength(38);
+    expect(await collectionService.getTemplates()).toHaveLength(41);
     expect(await friendService.getFriends()).toHaveLength(3);
-    expect(await getDb().collectibleTemplates.count()).toBe(38);
+    expect(await getDb().collectibleTemplates.count()).toBe(41);
 
     // 导入后的数据可以再次导出并保持一致
     const again = await inspectBackup(await exportBackupBlob());
@@ -200,7 +200,7 @@ describe("exportService：ZIP 备份导出与导入", () => {
     });
     tampered.data.roomItems.push({
       id: "room_ghost_item",
-      slotId: "shelf_1",
+      slotId: "desk_2",
       collectibleId: "uc_missing",
       placedAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z",
@@ -272,7 +272,7 @@ describe("exportService：ZIP 备份导出与导入", () => {
     expect(summary.fileCount).toBe(0);
     expect(summary.counts.projects).toBe(1); // 示例项目
     const imported = await importBackup(blob);
-    expect(imported.counts.collectibleTemplates).toBe(38);
+    expect(imported.counts.collectibleTemplates).toBe(41);
     expect(await projectService.getProjects()).toHaveLength(1);
   });
 });

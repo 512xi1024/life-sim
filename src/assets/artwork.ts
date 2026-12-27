@@ -932,6 +932,9 @@ export const COLLECTIBLE_ART_KINDS: Record<string, IconKind> = {
   c_card_perseverance: "card_perseverance",
   c_furn_desk: "furn_desk",
   c_furn_chair: "furn_chair",
+  c_furn_chair2: "furn_chair",
+  c_furn_chair3: "furn_chair",
+  c_furn_table: "furn_desk",
   c_furn_bed: "furn_bed",
   c_furn_window: "furn_window",
   c_furn_vase: "furn_vase",
@@ -957,7 +960,8 @@ function projectCover(key: CoverKey): string {
 /* -------------------------------- Registry -------------------------------- */
 
 const registry: Record<string, string> = {
-  "room.bg": roomBackground(),
+  "room.bg": "/ui/room/room-bg.webp",
+  "room.bg.legacy": roomBackground(),
   "furniture.desk": deskArt(),
   "furniture.bookshelf": bookshelfArt(),
   "furniture.showcase": showcaseArt(),
@@ -1010,6 +1014,9 @@ for (const [key, kind] of Object.entries(COLLECTIBLE_ART_KINDS)) {
     c_card_perseverance: "#A8B99D",
     c_furn_desk: "#B07E4F",
     c_furn_chair: "#C98F6B",
+    c_furn_chair2: "#B98A63",
+    c_furn_chair3: "#A97B55",
+    c_furn_table: "#B88C5E",
     c_furn_bed: "#9FB3A8",
     c_furn_window: "#8FA7B8",
     c_furn_vase: "#A8B99D",
@@ -1053,6 +1060,11 @@ const COLLECTIBLE_ILLUSTRATIONS: Record<string, string> = {
   c_card_diligence: "/ui/collectibles/cards/diligence.webp",
   c_card_inspiration: "/ui/collectibles/cards/inspiration.webp",
   c_card_perseverance: "/ui/collectibles/cards/perseverance.webp",
+  // 房间家具（用户提供的手绘家具图，裁切透明背景后放在 /ui/room/furniture）
+  c_furn_chair: "/ui/room/furniture/chair1.webp",
+  c_furn_chair2: "/ui/room/furniture/chair2.webp",
+  c_furn_chair3: "/ui/room/furniture/chair3.webp",
+  c_furn_table: "/ui/room/furniture/table.webp",
 };
 
 for (const [key, src] of Object.entries(COLLECTIBLE_ILLUSTRATIONS)) {

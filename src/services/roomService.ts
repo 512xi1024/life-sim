@@ -17,6 +17,11 @@ export interface UpdateRoomItemInput {
   collectibleId?: string;
 }
 
+export interface RoomLayoutEntry {
+  slotId: string;
+  collectibleId: string;
+}
+
 function wrapStorage(error: unknown, message: string): never {
   if (error instanceof AppError) throw error;
   throw new AppError("STORAGE_ERROR", message, error);
@@ -70,6 +75,68 @@ export const roomService = {
       });
     } catch (error) {
       wrapStorage(error, "摆放收藏品失败");
+    }
+  },
+
+  /**
+   * 整份保存房间布置（布置浮层点「保存」时调用）：
+   * 先在事务里校验每个展示位、收藏品与展示位类型是否匹配，全部通过后再整体替换，
+   * 任一校验失败都不改动已有摆放。未保存直接退出不会调用这里，改动自然丢弃。
+   */
+  async saveLayout(entries: RoomLayoutEntry[]): Promise<void> {
+    const database = getDb();
+    try {
+      await database.transaction(
+        "rw",
+        [database.roomItems, database.userCollectibles, database.collectibleTemplates],
+        async () => {
+          const slotIds = new Set<string>();
+          const collectibleIds = new Set<string>();
+          const now = nowIso();
+          const items: RoomItem[] = [];
+
+          for (const entry of entries) {
+            if (slotIds.has(entry.slotId)) {
+              throw new AppError("VALIDATION_ERROR", "同一个展示位只能摆放一件收藏品");
+            }
+            if (collectibleIds.has(entry.collectibleId)) {
+              throw new AppError("VALIDATION_ERROR", "同一件收藏品只能摆放在一个展示位上");
+            }
+            slotIds.add(entry.slotId);
+            collectibleIds.add(entry.collectibleId);
+
+            const slot = getSlot(entry.slotId);
+            if (!slot) throw new AppError("VALIDATION_ERROR", "展示位不存在");
+            const owned = await collectionRepo.getUserCollectible(entry.collectibleId);
+            if (!owned) throw new AppError("NOT_OBTAINED", "尚未获得这件收藏品，不能摆放");
+            const template = await collectionRepo.getTemplate(owned.templateId);
+            if (!template) throw new AppError("NOT_FOUND", "收藏品模板不存在");
+            if (!template.displaySlots.includes(slot.type)) {
+              throw new AppError(
+                "SLOT_MISMATCH",
+                `「${template.name}」不能摆在${ROOM_SLOT_TYPE_LABELS[slot.type]}上，适合：${template.displaySlots
+                  .map(
+                    (t) =>
+                      ROOM_SLOT_TYPE_LABELS[t as keyof typeof ROOM_SLOT_TYPE_LABELS] ?? t,
+                  )
+                  .join("、")}`,
+              );
+            }
+            items.push({
+              id: createId("room"),
+              slotId: entry.slotId,
+              collectibleId: entry.collectibleId,
+              placedAt: now,
+              updatedAt: now,
+            });
+          }
+
+          await database.roomItems.clear();
+          if (items.length > 0) await database.roomItems.bulkPut(items);
+        },
+      );
+    } catch (error) {
+      wrapStorage(error, "保存房间布置失败");
     }
   },
 

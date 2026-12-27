@@ -1,12 +1,9 @@
-import { ArrowRight, Check, LoaderCircle } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowRight, Check, Undo2 } from "lucide-react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { errorMessage } from "../../domain/errors";
 import { getSlot } from "../../domain/scene";
-import { sound } from "../../services/soundService";
+import type { RoomLayoutEntry } from "../../services/roomService";
 import { useCollectionStore } from "../../stores/useCollectionStore";
-import { useRoomStore } from "../../stores/useRoomStore";
-import { toast } from "../../stores/useUIStore";
 import {
   COLLECTIBLE_CATEGORY_LABELS,
   ROOM_SLOT_TYPE_LABELS,
@@ -20,48 +17,63 @@ interface SlotPickerModalProps {
   open: boolean;
   onClose: () => void;
   slot: RoomSlot | null;
+  /** 当前布置草稿（不是数据库里的已保存版本） */
+  layout: RoomLayoutEntry[];
+  /** 把某件收藏品放进这个展示位（只改草稿，点「保存」才落库） */
+  onPick: (collectibleId: string, name: string) => void;
+  /** 收回这个展示位上的收藏品（只改草稿） */
+  onClear?: () => void;
 }
 
 /**
  * 展示位收藏选择器：只列出已获得且允许摆在该类型展示位的收藏品。
  * 摆放到已占用的展示位 = 替换；被替换下来的收藏品仍保留在图鉴。
+ * 所有改动只作用于布置草稿，由 RoomOverlay 的「保存」统一落库。
  */
-export function SlotPickerModal({ open, onClose, slot }: SlotPickerModalProps) {
+export function SlotPickerModal({
+  open,
+  onClose,
+  slot,
+  layout,
+  onPick,
+  onClear,
+}: SlotPickerModalProps) {
   const navigate = useNavigate();
-  const [busyId, setBusyId] = useState<string | null>(null);
   const templates = useCollectionStore((s) => s.templates);
   const owned = useCollectionStore((s) => s.owned);
-  const roomItems = useRoomStore((s) => s.items);
+
+  const templateByOwnedId = useMemo(() => {
+    const templateMap = new Map(templates.map((t) => [t.id, t]));
+    const map = new Map<string, (typeof templates)[number]>();
+    for (const uc of owned) {
+      const template = templateMap.get(uc.templateId);
+      if (template) map.set(uc.id, template);
+    }
+    return map;
+  }, [templates, owned]);
 
   const eligible = useMemo(() => {
     if (!slot) return [];
-    const templateMap = new Map(templates.map((t) => [t.id, t]));
     return owned
-      .map((uc) => ({ uc, template: templateMap.get(uc.templateId) }))
+      .map((uc) => ({ uc, template: templateByOwnedId.get(uc.id) }))
       .filter(
-        (item): item is { uc: (typeof owned)[number]; template: NonNullable<typeof item.template> } =>
+        (item): item is { uc: (typeof owned)[number]; template: (typeof templates)[number] } =>
           Boolean(item.template && item.template.displaySlots.includes(slot.type)),
       );
-  }, [slot, templates, owned]);
+  }, [slot, owned, templateByOwnedId]);
 
-  const current = slot ? roomItems.find((item) => item.slotId === slot.id) : undefined;
-  const currentTemplate = current
-    ? templates.find((t) => t.id === owned.find((o) => o.id === current.collectibleId)?.templateId)
-    : undefined;
+  const currentId = slot ? layout.find((item) => item.slotId === slot.id)?.collectibleId : undefined;
+  const currentTemplate = currentId ? templateByOwnedId.get(currentId) : undefined;
 
-  const handlePlace = async (collectibleId: string, name: string) => {
+  const handlePick = (collectibleId: string, name: string) => {
     if (!slot) return;
-    setBusyId(collectibleId);
-    try {
-      await useRoomStore.getState().placeItem(slot.id, collectibleId);
-      sound.play("place");
-      toast.success(`「${name}」已摆放到${slot.label}`);
-      onClose();
-    } catch (error) {
-      toast.error(errorMessage(error));
-    } finally {
-      setBusyId(null);
-    }
+    onPick(collectibleId, name);
+    onClose();
+  };
+
+  const handleClear = () => {
+    onClear?.();
+    onClose();
   };
 
   return (
@@ -100,16 +112,14 @@ export function SlotPickerModal({ open, onClose, slot }: SlotPickerModalProps) {
       ) : (
         <div className="flex flex-col gap-2 pb-1">
           {eligible.map(({ uc, template }) => {
-            const here = current?.collectibleId === uc.id;
-            const elsewhere = roomItems.find((item) => item.collectibleId === uc.id && item.slotId !== slot.id);
+            const here = currentId === uc.id;
+            const elsewhere = layout.find((item) => item.collectibleId === uc.id && item.slotId !== slot.id);
             const elsewhereSlot = elsewhere ? getSlot(elsewhere.slotId) : undefined;
-            const busy = busyId === uc.id;
             return (
               <button
                 key={uc.id}
                 type="button"
-                disabled={Boolean(busyId)}
-                onClick={() => void handlePlace(uc.id, template.name)}
+                onClick={() => handlePick(uc.id, template.name)}
                 className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-colors ${
                   here
                     ? "border-forest/50 bg-sage-soft/60"
@@ -138,15 +148,19 @@ export function SlotPickerModal({ open, onClose, slot }: SlotPickerModalProps) {
                 {here ? (
                   <span className="chip chip-forest shrink-0">正在这里</span>
                 ) : (
-                  <span className="chip chip-outline shrink-0">
-                    {busy ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : "摆放"}
-                  </span>
+                  <span className="chip chip-outline shrink-0">摆放</span>
                 )}
               </button>
             );
           })}
+          {currentTemplate && onClear && (
+            <Button variant="soft" size="sm" className="self-start" onClick={handleClear}>
+              <Undo2 size={15} aria-hidden />
+              收回「{currentTemplate.name}」
+            </Button>
+          )}
           <p className="px-1 pt-1 text-[12px] text-ink-faint">
-            同一件收藏品同时只会出现在一个展示位；展示位的替换与移动都会立即保存，刷新页面后仍保持原样。
+            这里的更换和移动只会记在布置草稿里，点右上角「保存」后才会真正生效；不保存直接退出不会改动房间。
           </p>
         </div>
       )}

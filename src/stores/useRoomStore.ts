@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { errorMessage } from "../domain/errors";
-import { roomService } from "../services/roomService";
+import { roomService, type RoomLayoutEntry } from "../services/roomService";
 import type { RoomItem } from "../types";
 
 interface RoomState {
@@ -12,6 +12,8 @@ interface RoomState {
   placeItem: (slotId: string, collectibleId: string) => Promise<void>;
   removeItem: (slotId: string) => Promise<void>;
   removeByCollectible: (collectibleId: string) => Promise<void>;
+  /** 整份保存布置浮层的草稿（未保存退出不会调用） */
+  saveLayout: (entries: RoomLayoutEntry[]) => Promise<void>;
 }
 
 export const useRoomStore = create<RoomState>((set) => ({
@@ -44,6 +46,12 @@ export const useRoomStore = create<RoomState>((set) => ({
 
   removeByCollectible: async (collectibleId) => {
     await roomService.removeItemByCollectible(collectibleId);
+    const items = await roomService.getRoomItems();
+    set({ items, loaded: true, error: null });
+  },
+
+  saveLayout: async (entries) => {
+    await roomService.saveLayout(entries);
     const items = await roomService.getRoomItems();
     set({ items, loaded: true, error: null });
   },

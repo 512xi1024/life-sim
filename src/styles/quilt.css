@@ -497,6 +497,55 @@
   transform: translateY(-1px);
 }
 
+.du-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.du-save {
+  height: 48px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 2px solid #3f6a4d;
+  border-radius: 999px;
+  background: #4f9972;
+  color: #fffdf5;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 rgba(47, 84, 61, 0.5);
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.du-save:hover:not(:disabled) {
+  background: #58a37c;
+  transform: translateY(-1px);
+}
+
+.du-save:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(47, 84, 61, 0.45);
+}
+
+.du-save:disabled {
+  opacity: 0.55;
+  cursor: default;
+  filter: saturate(0.65);
+}
+
+.du-save:focus-visible {
+  outline: 2px solid #3f6a4d;
+  outline-offset: 2px;
+}
+
 .du-tabs {
   flex: 0 0 auto;
   display: grid;
@@ -4160,6 +4209,23 @@
 
   .du-closet-title {
     font-size: 22px;
+  }
+
+  .du-head-actions {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .du-save {
+    height: 42px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .du-close {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
   }
 
   .du-progress {

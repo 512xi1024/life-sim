@@ -20,6 +20,7 @@ const SET_LABELS: Record<string, string> = {
   set_flowers: "花卉组",
   set_stars: "星光组",
   set_cards: "时光卡",
+  set_furniture: "家具组",
 };
 
 const MAP_SLOTS = [
