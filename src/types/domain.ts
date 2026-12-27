@@ -387,6 +387,10 @@ export interface Friend {
   roomItems: FriendRoomItem[];
   /** 是否是自己添加的好友（缺省为内置演示好友） */
   custom?: boolean;
+  /** 联机好友码（如 MW-7K3Q）；缺省时由好友 id 推导 */
+  friendCode?: string;
+  /** 演示用在线状态；缺省时按好友码推导（联机为本地模拟，不连接真实服务器） */
+  online?: boolean;
   challenge?: FriendChallenge;
 }
 

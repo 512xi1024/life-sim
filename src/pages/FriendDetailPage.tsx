@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import {
+  BookOpen,
   Check,
   Gift,
   LoaderCircle,
@@ -20,7 +21,7 @@ import { EmptyState, LoadingState } from "../components/common/States";
 import { FriendFormModal } from "../components/friends/FriendFormModal";
 import { formatDateTimeLabel } from "../domain/date";
 import { errorMessage } from "../domain/errors";
-import { friendService } from "../services/friendService";
+import { friendCodeOf, friendService, isFriendOnline } from "../services/friendService";
 import { useCollectionStore } from "../stores/useCollectionStore";
 import { useFriendStore } from "../stores/useFriendStore";
 import { confirmAction, toast } from "../stores/useUIStore";
@@ -211,8 +212,21 @@ export function FriendDetailPage() {
                       <div className="flex flex-wrap items-center gap-1.5">
                         <h2 className="font-serif text-[20px] font-bold leading-tight text-ink">{friend.name}</h2>
                         <span className={friend.custom ? "chip chip-sage" : "chip chip-outline"}>
-                          {friend.custom ? "我的好友" : "演示好友"}
+                          {friend.custom ? "联机好友" : "演示好友"}
                         </span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-ink-faint">
+                        <span className="inline-flex items-center gap-1">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isFriendOnline(friend) ? "bg-forest" : "bg-ink-faint/50"
+                            }`}
+                            aria-hidden
+                          />
+                          {isFriendOnline(friend) ? "在线" : "离线"}
+                        </span>
+                        <span>·</span>
+                        <span className="font-mono tracking-[0.06em]">{friendCodeOf(friend)}</span>
                       </div>
                       <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{friend.bio}</p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -223,6 +237,10 @@ export function FriendDetailPage() {
                         ))}
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2">
+                        <Button variant="soft" size="sm" onClick={() => navigate("/study")}>
+                          <BookOpen size={14} aria-hidden />
+                          一起去自习室
+                        </Button>
                         <Button variant="soft" size="sm" onClick={() => setEditOpen(true)}>
                           <Pencil size={14} aria-hidden />
                           编辑资料

@@ -235,6 +235,12 @@ export const friendSchema = z.object({
       target: z.number(),
     })
     .optional(),
+  /** 是否是自己添加的好友（缺省为内置演示好友） */
+  custom: z.boolean().optional(),
+  /** 联机好友码（如 MW-7K3Q） */
+  friendCode: z.string().optional(),
+  /** 演示用在线状态（联机为本地模拟） */
+  online: z.boolean().optional(),
 });
 
 /** 添加 / 编辑好友时的表单输入 */

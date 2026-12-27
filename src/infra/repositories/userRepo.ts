@@ -20,6 +20,8 @@ export const SETTING_KEYS = {
   onboardingCompleted: "onboardingCompleted",
   /** 首页左侧菜单顺序（string[]，拖拽排序后保存；缺省见 HomePage 的 DEFAULT_MENU_ORDER） */
   homeMenuOrder: "homeMenuOrder",
+  /** 自己的联机好友码（string，如 MW-7K3Q；首次打开添加好友时生成，联机为演示模拟） */
+  friendCode: "friendCode",
 } as const;
 
 export const userRepo = {

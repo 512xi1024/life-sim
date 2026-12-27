@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GamePage } from "../components/layout/GamePage";
 import { EmptyState, ErrorState, LoadingState } from "../components/common/States";
-import { FriendFormModal } from "../components/friends/FriendFormModal";
+import { AddFriendModal } from "../components/friends/AddFriendModal";
+import { friendCodeOf, isFriendOnline } from "../services/friendService";
 import { useFriendStore } from "../stores/useFriendStore";
 import { useCollectionStore } from "../stores/useCollectionStore";
 
@@ -30,7 +31,7 @@ export function FriendsPage() {
       tone="#f3d5e6"
       icon="/ui/home/friends.webp"
       title="好友与拜访"
-      subtitle="演示好友和你自己添加的朋友都在这里，一起互赠纪念品、参观房间吧"
+      subtitle="输入好友码或从推荐里添加联机好友，一起互赠纪念品、参观房间吧"
       actions={
         <button type="button" className="qp-btn yellow" onClick={() => setAddOpen(true)}>
           <UserPlus size={17} aria-hidden />
@@ -45,9 +46,9 @@ export function FriendsPage() {
               <Users size={22} aria-hidden />
             </div>
             <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-ink-soft">
-              好友、留言和挑战都是本地模拟数据，不需要联网或注册账号。点击右上角「添加好友」写下你自己的朋友，
-              也能随时编辑或删除；去好友家串门可以看到对方房间的布置。留言里附带友谊类纪念品时，
-              收下或送出都会把纪念品存进你的收藏图鉴，之后可以摆进自己的房间。
+              点击右上角「添加好友」，输入好友码或从推荐旅人里挑一位，对方通过后就会出现在好友列表里。
+              这是演示版：好友码、在线状态和「对方通过」都在本机模拟，不需要联网或注册账号。
+              好友也能随时编辑或删除；去好友家串门可以看到对方房间的布置，收下或送出友谊类纪念品都会存进你的收藏图鉴。
             </p>
           </div>
 
@@ -60,7 +61,7 @@ export function FriendsPage() {
               <EmptyState
                 icon={<Users size={24} aria-hidden />}
                 title="还没有好友"
-                description="点击右上角「添加好友」，写下第一位朋友吧。"
+                description="点击右上角「添加好友」，输入好友码或从推荐里挑一位旅人吧。"
               />
             </div>
           )}
@@ -97,7 +98,18 @@ export function FriendsPage() {
                         }`}
                       >
                         {friend.custom ? <Sparkles size={10} aria-hidden /> : <Home size={10} aria-hidden />}
-                        {friend.custom ? "我的好友" : "演示好友"}
+                        {friend.custom ? "联机好友" : "演示好友"}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 flex items-center gap-1.5">
+                      <span
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                          isFriendOnline(friend) ? "bg-forest" : "bg-ink-faint/50"
+                        }`}
+                        aria-hidden
+                      />
+                      <span className="truncate text-[11.5px] text-ink-faint">
+                        {isFriendOnline(friend) ? "在线" : "离线"} · {friendCodeOf(friend)}
                       </span>
                     </span>
                     <span className="mt-0.5 block truncate text-[12px] text-ink-soft">{friend.statusText}</span>
@@ -142,10 +154,10 @@ export function FriendsPage() {
         </div>
       </div>
 
-      <FriendFormModal
+      <AddFriendModal
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        onSaved={(friend) => navigate(`/friends/${friend.id}`)}
+        onVisit={(friend) => navigate(`/friends/${friend.id}`)}
       />
     </GamePage>
   );

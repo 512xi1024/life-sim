@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { todayKey } from "../domain/date";
 import { getDb } from "../infra/db";
 import { collectionService } from "../services/collectionService";
-import { friendService } from "../services/friendService";
+import { friendService, normalizeFriendCode } from "../services/friendService";
 import { momentService } from "../services/momentService";
 import { profileService } from "../services/profileService";
 import { projectService } from "../services/projectService";
@@ -158,6 +158,60 @@ describe("friendService：模拟好友、留言与互赠纪念品", () => {
     expect(await friendService.getMessages(created.id)).toHaveLength(1);
     await expectAppError(friendService.updateFriend(created.id, { ...input, name: "阿木" }), "CONFLICT");
     await expectAppError(friendService.updateFriend("friend_missing", { ...input, name: "影子" }), "NOT_FOUND");
+  });
+
+  it("联机加好友（演示）：好友码稳定、查找、申请通过后加入列表并留欢迎留言", async () => {
+    const myCode = await friendService.getMyFriendCode();
+    expect(myCode).toMatch(/^MW-[A-Z0-9]{4}$/);
+    expect(await friendService.getMyFriendCode()).toBe(myCode);
+
+    // 自己的码不能加自己
+    const self = await friendService.searchOnlinePlayer(myCode);
+    expect(self.isSelf).toBe(true);
+    await expectAppError(friendService.addOnlineFriend(myCode), "VALIDATION_ERROR");
+
+    // 规范输入：小写、缺横线、前后空格都能识别
+    const normalized = normalizeFriendCode(` ${myCode.toLowerCase().replace("mw-", "mw")} `);
+    expect(normalized).toBe(myCode);
+
+    // 推荐旅人：查到资料，发送申请后成为好友并生成欢迎留言
+    const preview = await friendService.searchOnlinePlayer("mw9c4n");
+    expect(preview.code).toBe("MW-9C4N");
+    expect(preview.isSelf).toBe(false);
+    expect(preview.alreadyFriend).toBe(false);
+    expect(preview.player?.name).toBe("晚风");
+
+    const added = await friendService.addOnlineFriend("mw-9c4n");
+    expect(added.custom).toBe(true);
+    expect(added.friendCode).toBe("MW-9C4N");
+    expect(added.online).toBe(true);
+    expect(added.name).toBe("晚风");
+    const welcome = await friendService.getMessages(added.id);
+    expect(welcome).toHaveLength(1);
+    expect(welcome[0].from).toBe("friend");
+    expect(welcome[0].content).toContain("晚风");
+
+    // 已是好友：查找标记 alreadyFriend，重复申请冲突
+    const again = await friendService.searchOnlinePlayer("MW-9C4N");
+    expect(again.alreadyFriend).toBe(true);
+    expect(again.player?.name).toBe("晚风");
+    await expectAppError(friendService.addOnlineFriend("MW-9C4N"), "CONFLICT");
+
+    // 未知码：模拟生成一位旅人
+    const stranger = await friendService.searchOnlinePlayer("MW-7K3Q");
+    expect(stranger.player?.name).toBe("旅人·7K3Q");
+    const strangerFriend = await friendService.addOnlineFriend("MW-7K3Q");
+    expect(strangerFriend.friendCode).toBe("MW-7K3Q");
+    expect(strangerFriend.custom).toBe(true);
+
+    // 格式错误
+    await expectAppError(friendService.searchOnlinePlayer(""), "VALIDATION_ERROR");
+    await expectAppError(friendService.searchOnlinePlayer("abc"), "VALIDATION_ERROR");
+    await expectAppError(friendService.searchOnlinePlayer("MW-0000"), "VALIDATION_ERROR");
+
+    // 删除好友后好友码可再次添加
+    await friendService.deleteFriend(added.id);
+    expect((await friendService.searchOnlinePlayer("MW-9C4N")).alreadyFriend).toBe(false);
   });
 
   it("删除自定义好友：好友与留言一起删除，不影响其他好友、收藏品和房间摆放", async () => {
