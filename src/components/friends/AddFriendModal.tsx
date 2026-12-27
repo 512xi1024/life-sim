@@ -66,7 +66,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
   const handleSearch = async (raw?: string) => {
     const value = (raw ?? codeInput).trim();
     if (!value) {
-      setHint("先输入好友码，或从下面的推荐里挑一位旅人。");
+      setHint("先输入好友码，或从下面的推荐里挑一位旅人呀～");
       setPhase("idle");
       return;
     }
@@ -143,7 +143,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
       open={open}
       onClose={onClose}
       title="添加好友"
-      subtitle="输入好友码，或从推荐里挑一位旅人。演示版不连接真实服务器，申请会在本地自动通过。"
+      subtitle="输入好友码，或从推荐里挑一位旅人～（演示版在本机自动通过哦）"
       size="md"
       footer={
         phase === "accepted" && addedFriend ? (
@@ -178,9 +178,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
               复制
             </Button>
           </div>
-          <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-faint">
-            把这个码发给朋友，对方在「添加好友」里输入就能找到你。
-          </p>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-faint">把这个码递给朋友，就能找到你啦～</p>
         </div>
 
         <form
@@ -227,7 +225,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
               查找
             </Button>
           </div>
-          <p className="field-hint">演示版里任意 4 位好友码都会模拟找到一位旅人。</p>
+          <p className="field-hint">演示版里，任意 4 位好友码都能找到一位旅人哦～</p>
         </form>
 
         {hint && (
@@ -246,7 +244,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
               className="flex items-center gap-2 rounded-2xl bg-paper/60 px-3 py-3 text-[12.5px] text-ink-soft"
             >
               <LoaderCircle size={15} className="animate-spin" aria-hidden />
-              正在循着好友码找人…
+              正在顺着好友码找人…
             </motion.div>
           )}
 
@@ -260,7 +258,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
             >
               {preview.isSelf ? (
                 <p className="text-[12.5px] leading-relaxed text-ink-soft">
-                  这是你自己的好友码。把它发给朋友，等对方来加你吧。
+                  这是你自己的好友码呀，发给朋友等 TA 来加你吧～
                 </p>
               ) : preview.player ? (
                 <>
@@ -344,9 +342,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
               <div className="mt-2 font-serif text-[17px] font-bold text-ink">
                 「{addedFriend.name}」通过了你的好友申请
               </div>
-              <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
-                TA 已经出现在你的好友列表里，可以一起去自习室、互赠纪念品，或者去串门。
-              </p>
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">去串门，或者一起自习吧～</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -355,7 +351,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
           <div className="mt-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-bold text-ink">推荐旅人</span>
-              <span className="text-[10.5px] text-ink-faint">正在小屋附近 · 演示推荐</span>
+              <span className="text-[10.5px] text-ink-faint">小屋附近 · 演示推荐</span>
             </div>
             <ul className="mt-1.5 flex flex-col gap-1.5">
               {RECOMMENDED_PLAYERS.map((player) => {
@@ -396,9 +392,7 @@ export function AddFriendModal({ open, onClose, onVisit }: AddFriendModalProps) 
                 );
               })}
             </ul>
-            <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
-              演示模式：好友码、在线状态和「对方通过」都是本机模拟，不会真的联机，也不需要注册账号。
-            </p>
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">演示版哦，好友码和在线状态都是本机模拟的～</p>
           </div>
         )}
       </div>

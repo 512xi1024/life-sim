@@ -177,8 +177,8 @@ function NodeFormModal({
       title={node ? "编辑节点" : "新建地图节点"}
       subtitle={
         node
-          ? "节点标题、内容、类型与探索状态都可以随时修改。首次标记为已探索时会检查收藏品解锁。"
-          : "起点、想探索的方向、一次体验、一次实践或一段反思，都可以成为地图上的节点。"
+          ? "随时可以改改这张小纸条"
+          : "起点、想探索的方向、一次体验、一次实践或一段反思，都可以成为地图上的节点"
       }
       footer={
         <>
@@ -218,7 +218,7 @@ function NodeFormModal({
             maxLength={2000}
             rows={4}
             onChange={(event) => setForm((prev) => ({ ...prev, content: event.target.value }))}
-            placeholder="为什么想去？到了之后发生了什么？"
+            placeholder="为什么想去？到那儿之后发生了什么？"
           />
         </div>
         <div>
@@ -302,7 +302,7 @@ function NodeFormModal({
               </button>
             ))}
           </div>
-          <p className="field-hint">也可以拖动地图上的节点调整位置，松手后会自动保存；键盘聚焦节点后可用方向键微调。</p>
+          <p className="sr-only">键盘聚焦节点后可用方向键微调位置</p>
         </div>
       </div>
     </Modal>
@@ -653,7 +653,7 @@ export function ProjectDetailPage() {
     if (!project) return;
     const ok = await confirmAction({
       title: "归档这个项目？",
-      message: "归档后项目会收进「已归档」，不再出现在进行中的项目里，但地图、节点、进度都完整保留，之后可以重新开启。",
+      message: "收进「已归档」后，地图和进度都会好好留着～",
       confirmLabel: "归档项目",
     });
     if (!ok) return;
@@ -679,7 +679,7 @@ export function ProjectDetailPage() {
     if (!project) return;
     const ok = await confirmAction({
       title: "删除这个长期项目？",
-      message: `「${project.title}」、它的所有节点与连线会被永久删除。\n关联的任务和生活瞬间会保留下来，只是不再属于这个项目。此操作无法撤销。`,
+      message: `「${project.title}」和它的所有节点、连线都会被永久删除哦。\n关联的任务和瞬间会留下来，只是不再属于这个项目～`,
       confirmLabel: "删除项目",
       danger: true,
     });
@@ -903,7 +903,6 @@ export function ProjectDetailPage() {
                           compact
                           icon={<ListTree size={24} aria-hidden />}
                           title="地图上还没有节点"
-                          description="从「起点」开始，或者先放一个想探索的方向。之后随时可以拖动节点调整地图布局。"
                           action={
                             <Button variant="terracotta" size="sm" onClick={handleAddNode}>
                               <Plus size={16} aria-hidden />
@@ -996,7 +995,7 @@ export function ProjectDetailPage() {
                           {project.description}
                         </p>
                       ) : (
-                        <p className="text-[13px] text-ink-faint">这个项目还没有写描述，可以点击右上角编辑补充。</p>
+                        <p className="text-[13px] text-ink-faint">还没写描述呢，点右上角编辑补上吧～</p>
                       )}
                       <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11.5px] text-ink-faint">
                         <span className="chip chip-outline">创建于 {formatDateTimeLabel(project.createdAt)}</span>
@@ -1017,7 +1016,7 @@ export function ProjectDetailPage() {
                       </h3>
                     </div>
                     {nodes.length === 0 ? (
-                      <p className="mt-2 text-[13px] text-ink-soft">还没有节点，点击上方「加节点」或地图上的空白提示开始。</p>
+                      <p className="mt-2 text-[13px] text-ink-soft">还没有节点，点「加节点」或地图空白处开始吧～</p>
                     ) : (
                       <ul className="mt-2 flex flex-col gap-1.5">
                         {[...nodes]
@@ -1119,12 +1118,9 @@ export function ProjectDetailPage() {
                             </p>
                           ) : (
                             <p className="mt-1.5 text-[12px] leading-relaxed text-ink-soft">
-                              这一套已经集齐啦，之后的节点只记录进度。
+                              这一套已经集齐啦～之后的节点就只记进度哦
                             </p>
                           )}
-                          <p className="mt-1 text-[11.5px] text-ink-faint">
-                            长期项目奖励不会开重复：每点亮一个节点，按顺序发放套装里下一件未曾拥有的收藏品。点亮全部节点完成项目后还有一份通关礼：必定掉落至多 5 件高品质（珍贵/限定）未拥有收藏品，优先这个方向。
-                          </p>
                         </>
                       ) : (
                         <p className="mt-2 text-[12.5px] text-ink-faint">读取中…</p>
@@ -1135,9 +1131,9 @@ export function ProjectDetailPage() {
                   <section className="card card-pad" aria-label="项目状态操作">
                     <h3 className="text-[15px] font-bold text-ink">项目状态</h3>
                     <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
-                      {project.status === "active" && "项目正在进行中。如果暂时想喘口气，可以暂停；完成一个阶段后可以归档。"}
-                      {project.status === "paused" && "项目已暂停，所有节点与关联内容都保留着。想继续时随时重新开启。"}
-                      {project.status === "archived" && "项目已归档。归档记录会成为一枚收藏，之后也可以重新开启。"}
+                      {project.status === "active" && "项目正在进行中"}
+                      {project.status === "paused" && "项目已暂停"}
+                      {project.status === "archived" && "项目已归档"}
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                       {project.status === "active" && (
@@ -1178,7 +1174,7 @@ export function ProjectDetailPage() {
                       <p className="mt-2 text-[12.5px] text-ink-faint">读取中…</p>
                     ) : linkedTasks.length === 0 ? (
                       <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
-                        还没有关联任务。在「日常」新建或编辑任务时，可以把任务关联到这个项目。
+                        还没有关联任务哦，在「日常」里把任务连过来吧～
                       </p>
                     ) : (
                       <ul className="mt-2 flex flex-col gap-1.5">
@@ -1224,7 +1220,7 @@ export function ProjectDetailPage() {
                       <p className="mt-2 text-[12.5px] text-ink-faint">读取中…</p>
                     ) : linkedMoments.length === 0 ? (
                       <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
-                        还没有关联的瞬间。记录生活时选择这个项目，经历就会留在地图旁边。
+                        还没有关联的瞬间
                       </p>
                     ) : (
                       <div className="mt-2 flex flex-col gap-1.5">
@@ -1285,7 +1281,7 @@ export function ProjectDetailPage() {
               </p>
             ) : (
               <p className="rounded-2xl bg-paper/70 p-3.5 text-[13px] text-ink-faint">
-                这个节点还没有记录内容，点击「编辑节点」写下一些想法吧。
+                这个节点还空着，点「编辑节点」写点想法吧～
               </p>
             )}
 
@@ -1320,7 +1316,7 @@ export function ProjectDetailPage() {
               </h3>
               {nodeLinks.length === 0 ? (
                 <p className="mt-1.5 text-[12.5px] text-ink-soft">
-                  还没有连接。在下面选择一个节点，把它们连成一条探索路径。
+                  还没有连线哦，从下面选个节点连起来吧～
                 </p>
               ) : (
                 <ul className="mt-2 flex flex-col gap-1.5">
@@ -1384,8 +1380,8 @@ export function ProjectDetailPage() {
               )}
             </section>
 
-            <p className="text-[11.5px] text-ink-faint">
-              小提示：在地图上直接拖动节点可以调整它的位置；松手后位置会立即保存。
+            <p className="sr-only">
+              拖到地图上的节点，松手就会自动保存位置；键盘聚焦后可用方向键微调
             </p>
           </div>
         )}

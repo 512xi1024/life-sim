@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { LoaderCircle, Plus, Sparkles, UserRound, X } from "lucide-react";
+import { LoaderCircle, Plus, UserRound, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileImage } from "../components/common/FileImage";
@@ -25,20 +25,20 @@ import "../styles/home-hud.css";
 
 /** 小魔女每日励志话语：按天轮换，温柔陪伴、不施压 */
 const ENCOURAGEMENTS = [
-  "慢慢来，你一直在往前走呀。",
-  "今天也照亮自己一点点就好。",
-  "累了就歇一歇，我会在这里陪着你。",
-  "微小的开始，也算开始。",
-  "你比昨天又多懂了一点自己。",
-  "把大事拆成小步，慢慢做就好。",
-  "完成一件，就是了不起的一件。",
-  "记得喝水，也记得抬头看看天。",
-  "你值得慢慢来，也值得被夸奖。",
-  "每一小步，都算数。",
-  "别怕慢，只怕停下脚步。",
-  "今天的你，我会好好记下来。",
-  "休息，也是正在前进的一种方式。",
-  "风会把好的东西带来的，耐心等等看。",
+  "慢慢来，你一直在往前走呀",
+  "今天也照亮自己一点点就好",
+  "累了就歇一歇，我会一直在这里陪着你",
+  "微小的开始，也算开始哦",
+  "你比昨天又多懂了一点自己呐",
+  "把大事拆成小步，慢慢做就好啦",
+  "完成一件，就是了不起的一件啦",
+  "记得喝水，也记得抬头看看天哦",
+  "你值得慢慢来，也值得被夸奖呀",
+  "每一小步，都算数哦",
+  "别怕慢，只怕停下脚步呢",
+  "今天的你，我会好好记下来的啦",
+  "缓慢前进也是正在前进的一种方式呢",
+  "风会把好的东西带来的，耐心等等看",
 ];
 
 function greeting(): string {
@@ -229,7 +229,6 @@ export function HomePage() {
     try {
       await useUserStore.getState().setSoundEnabled(next);
       if (next) sound.play("click");
-      toast.info(next ? "音效已开启" : "音效已关闭");
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -238,7 +237,7 @@ export function HomePage() {
   const handleToggleAmbient = async () => {
     const next = !ambientEnabled;
     if (next && !ambient.isSupported()) {
-      toast.error("当前浏览器不支持环境音播放");
+      toast.error("当前浏览器不支持环境音播放哦");
       return;
     }
     // 必须在点击事件同步栈里启动，浏览器才允许 AudioContext 发声
@@ -247,7 +246,6 @@ export function HomePage() {
     try {
       await useUserStore.getState().setAmbientEnabled(next);
       if (next) sound.play("click");
-      toast.info(next ? "白噪音已开启 · 窗外细雨" : "白噪音已关闭");
     } catch (error) {
       if (next) ambient.stop();
       else ambient.start();
@@ -506,10 +504,6 @@ export function HomePage() {
                     </ul>
                   )}
 
-                  <div className="hh-drop-hint">
-                    <Sparkles size={15} aria-hidden />
-                    <span>完成番茄钟专注，即可掉落换装部件、收藏品与家具；单次专注越久，越容易掉落未拥有的或更高品级的物品 ✦</span>
-                  </div>
                   <button type="button" className="hh-quests-all" onClick={() => go("/daily")}>
                     全部任务 ›
                   </button>
@@ -548,7 +542,6 @@ export function HomePage() {
             aria-label="声音设置"
             aria-expanded={soundMenuOpen}
             aria-pressed={ambientEnabled || soundEnabled}
-            title={ambientEnabled || soundEnabled ? "声音已开启 · 声音设置" : "声音已关闭 · 声音设置"}
           >
             <img
               src={ambientEnabled || soundEnabled ? "/ui/home/icon-sound-on.webp" : "/ui/home/icon-sound-off.webp"}

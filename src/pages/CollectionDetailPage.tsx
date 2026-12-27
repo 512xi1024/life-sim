@@ -113,7 +113,7 @@ export function CollectionDetailPage() {
     setBusy(true);
     try {
       await collectionService.removeCollectible(owned.id);
-      toast.success("已从房间收回，仍保留在图鉴里");
+      toast.success("已收回图鉴啦～");
       await load();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -125,8 +125,8 @@ export function CollectionDetailPage() {
   const handleDeleteRecord = async () => {
     if (!owned || !template) return;
     const ok = await confirmAction({
-      title: "移除这件收藏记录？",
-      message: `「${template.name}」将从图鉴和房间中移除，个人故事也会一起消失。\n如果它来自可重复达成的规则，移除后未来再次满足条件时会重新解锁。`,
+      title: "真的要和它说再见吗？",
+      message: `「${template.name}」就要从图鉴和房间里搬走啦，写下的故事也会一起消失哦～\n如果它还能再次达成，以后会重新回到你身边的。`,
       confirmLabel: "移除记录",
       danger: true,
     });
@@ -159,8 +159,8 @@ export function CollectionDetailPage() {
             <div className="card">
               <EmptyState
                 icon={<Gem size={24} aria-hidden />}
-                title="没有找到这件收藏品"
-                description="它可能属于旧版本，或者链接有误。"
+                title="没有找到这件收藏品耶"
+                description="它可能被旧版本带走了，或者链接迷路了～"
                 action={
                   <Button variant="primary" size="sm" onClick={() => navigate("/collection")}>
                     回到收藏图鉴
@@ -242,14 +242,10 @@ export function CollectionDetailPage() {
                           </div>
                         </div>
                       )}
-                      <p className="mt-2.5 text-[12px] text-ink-faint">
-                        解锁是自然发生的：条件由系统独立判断，不需要消耗积分，也不会因为生活节奏慢下来而丢失。
-                      </p>
+                      <p className="mt-2.5 text-[12px] text-ink-faint">条件达成了就会悄悄解锁，不用花积分哦～</p>
                     </>
                   ) : (
-                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-soft">
-                      这件纪念品不在自动解锁规则中。可以通过好友互赠礼物等手动方式获得，也可以从好友页送出 / 收下一份附带它的礼物。
-                    </p>
+                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-soft">这件纪念品要靠好友之间互相赠送哦～</p>
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Link to="/friends" className="btn btn-ghost btn-sm">
@@ -298,8 +294,8 @@ export function CollectionDetailPage() {
                     </h3>
                     <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
                       {placedSlot
-                        ? `当前摆在房间的「${placedSlot.label}」。可以移动到其他合适的位置，或收回图鉴。`
-                        : "选择房间里一个合适的展示位摆放；同一件收藏品只会出现在一个位置。"}
+                        ? `当前摆在「${placedSlot.label}」啦，换个位置也行～`
+                        : "挑个喜欢的位置摆上吧，一件只会出现在一个地方哦～"}
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                       {matchingSlots.map((slot) => {
@@ -337,16 +333,14 @@ export function CollectionDetailPage() {
 
                   <section className="card card-pad">
                     <h3 className="text-[15px] font-bold text-ink">我的个人故事</h3>
-                    <p className="mt-1 text-[13px] text-ink-soft">
-                      这件收藏品让你想起什么？写下来，它只保存在你的本地存档里。
-                    </p>
+                    <p className="mt-1 text-[13px] text-ink-soft">这一刻想起了什么？写下来吧，只有你自己能看到哦～</p>
                     <textarea
                       className="input mt-2.5 !min-h-[110px]"
                       value={story}
                       maxLength={1000}
                       rows={4}
                       onChange={(event) => setStory(event.target.value)}
-                      placeholder="例如：拿到它的那天，窗外正在下雨……"
+                      placeholder="拿到它的那天……"
                       aria-label="收藏品个人故事"
                     />
                     <div className="mt-2 flex items-center justify-between gap-2">
@@ -366,7 +360,7 @@ export function CollectionDetailPage() {
                   <section className="card card-pad border-danger/20">
                     <h3 className="text-[14.5px] font-bold text-ink">移除收藏记录</h3>
                     <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
-                      如果只是不想摆在房间里，使用上面的「从房间收回」即可。移除记录会让它重新变为剪影，个人故事也会丢失。
+                      只想收回桌角的话用上面那个就好啦～移除记录后它会变回剪影，故事也会一起消失哦。
                     </p>
                     <div className="mt-2.5">
                       <Button variant="danger-ghost" size="sm" disabled={busy} onClick={() => void handleDeleteRecord()}>

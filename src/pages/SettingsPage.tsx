@@ -255,7 +255,7 @@ export function SettingsPage() {
       tone="#cfdcea"
       icon="/ui/home/settings.svg"
       title="设置与备份"
-      subtitle="数据只保存在这台设备的浏览器里，记得定期导出备份"
+      subtitle="数据都藏在这台设备里，记得常来备份呀～"
     >
       <div className="qp-scroll gp-scroll">
         <div className="gp-inner">
@@ -271,10 +271,7 @@ export function SettingsPage() {
                   <p className="text-[12px] text-ink-soft">打包为一个 ZIP 文件下载到本机</p>
                 </div>
               </div>
-              <p className="mt-2.5 text-[13px] leading-relaxed text-ink-soft">
-                ZIP 中包含 <code className="rounded bg-paper-deep px-1 text-[12px]">backup.json</code>（全部业务数据、房间摆放、设置、图片索引）
-                和 <code className="rounded bg-paper-deep px-1 text-[12px]">files/</code>（原始图片）。备份不会上传到任何服务器。
-              </p>
+              <p className="mt-2.5 text-[13px] leading-relaxed text-ink-soft">会把小屋和图片一起装进 ZIP，只存在你的电脑里哦～</p>
               <div className="mt-3.5">
                 <Button variant="primary" onClick={() => void handleExport()} disabled={exporting}>
                   {exporting ? <LoaderCircle size={17} className="animate-spin" aria-hidden /> : <FileArchive size={17} aria-hidden />}
@@ -308,10 +305,7 @@ export function SettingsPage() {
                   <p className="text-[12px] text-ink-soft">先检查内容，确认后再整体覆盖</p>
                 </div>
               </div>
-              <p className="mt-2.5 text-[13px] leading-relaxed text-ink-soft">
-                选择一个之前导出的 ZIP 备份。系统会先校验格式与版本并展示内容预览，
-                只有在你确认后才会在单个事务内整体替换本地数据；任何一步失败都会回滚，不会留下半套数据。
-              </p>
+              <p className="mt-2.5 text-[13px] leading-relaxed text-ink-soft">先看看备份里有什么，确认好了再换掉现在的小屋～</p>
               <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 <input
                   ref={fileInputRef}
@@ -333,7 +327,7 @@ export function SettingsPage() {
               </div>
               <div className="mt-3 rounded-2xl bg-[#f7efd9] px-3 py-2 text-[12px] leading-relaxed text-[#7a5d1c]">
                 <span className="font-semibold">注意：</span>
-                导入会覆盖当前设备上的全部任务、瞬间、项目、收藏、房间布置和好友留言。建议先导出一份当前备份。
+                导入会换掉现在的小屋哦，先导出一份旧备份更安心～
               </div>
             </section>
           </div>
@@ -350,9 +344,7 @@ export function SettingsPage() {
                   <Volume2 size={15} className="text-forest" aria-hidden />
                   音效
                 </div>
-                <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">
-                  点击家具、完成任务、摆放与解锁收藏品时的提示音。音效由浏览器实时合成，不加载任何音频文件。
-                </p>
+                <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">点家具、完成任务、摆放和解锁时的小提示音～</p>
               </div>
               <button
                 type="button"
@@ -379,9 +371,7 @@ export function SettingsPage() {
             <div className="mt-2 flex items-center gap-3 rounded-2xl bg-paper/60 p-3">
               <div className="min-w-0 flex-1">
                 <div className="text-[14px] font-semibold text-ink">减少动效</div>
-                <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">
-                  关闭弹窗、按钮和房间摆放的过渡动画，适合容易晕动或希望界面更安静的时候。系统级的「减少动态效果」偏好也会自动生效。
-                </p>
+                <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">关掉弹窗和房间的小动画，清静一点～</p>
               </div>
               <button
                 type="button"
@@ -442,8 +432,7 @@ export function SettingsPage() {
               </div>
             </div>
             <p className="mt-2.5 text-[12px] leading-relaxed text-ink-soft">
-              所有数据都保存在当前浏览器中，不会自动同步到其他设备，也不会发送给任何第三方。清理浏览器站点数据会一并清除本地存档，
-              因此建议定期导出备份，并在更换设备或浏览器后通过「导入备份」恢复。
+              数据都待在这台设备的浏览器里，不会同步也不会外传哦～换设备前记得备份呀！
             </p>
             {stats && (
               <p className="mt-1.5 text-[12px] text-ink-faint">
@@ -491,8 +480,7 @@ export function SettingsPage() {
                 <div>
                   <div className="font-semibold">导入会整体覆盖当前设备上的全部本地数据</div>
                   <div className="mt-0.5 text-[12.5px] opacity-90">
-                    当前存档中的任务、完成历史、长期项目与地图、生活瞬间与图片、收藏品与房间布置、好友留言、个人档案和设置都会被这份备份替换。
-                    导入在单个事务中完成；若校验或写入失败会自动回滚，不会留下半套数据。
+                    任务、瞬间、项目、收藏、房间和好友留言都会被这份备份替换哦～
                   </div>
                 </div>
               </div>
@@ -503,7 +491,7 @@ export function SettingsPage() {
             {importError && (
               <div className="rounded-2xl bg-danger-soft px-3.5 py-2.5 text-[13px] leading-relaxed text-[#8b3f30]" role="alert">
                 导入失败：{importError}
-                <div className="mt-1 text-[12px] opacity-85">原有本地数据没有被修改，你可以重新选择备份文件再试。</div>
+                <div className="mt-1 text-[12px] opacity-85">原来的数据没事哦，可以再选一次文件试试～</div>
               </div>
             )}
 
@@ -515,9 +503,7 @@ export function SettingsPage() {
                 onChange={(event) => setImportConfirmed(event.target.checked)}
                 disabled={importing}
               />
-              <span className="text-[13px] leading-relaxed text-ink">
-                我已了解这份备份会替换当前全部本地数据，并确认要导入。
-              </span>
+              <span className="text-[13px] leading-relaxed text-ink">我知道会换掉现在的小屋，导入吧！</span>
             </label>
           </div>
         )}

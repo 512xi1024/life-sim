@@ -117,10 +117,10 @@ export function TaskFormModal({ open, onClose, task, defaultDate, onSaved }: Tas
       title={task ? "编辑任务" : "新建任务"}
       subtitle={
         task?.templateId
-          ? "这是重复任务的一次实例：在这里修改只影响这一天，不会改动整个模板和历史记录。"
+          ? "这是重复任务的一次实例：在这里修改只影响这一天，不会改动整个模板和历史记录"
           : task
-            ? "修改任务内容不会影响已有的完成历史。"
-            : "任务可以关联长期项目，也可以设置为重复任务。"
+            ? "修改任务内容不会影响已有的完成历史"
+            : "任务可以关联长期项目，也可以设置为重复任务"
       }
       footer={
         <>
@@ -166,7 +166,6 @@ export function TaskFormModal({ open, onClose, task, defaultDate, onSaved }: Tas
             value={description}
             maxLength={1000}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="补充一些说明，帮助未来的自己快速开始"
             rows={2}
           />
         </div>
@@ -266,7 +265,6 @@ export function TaskFormModal({ open, onClose, task, defaultDate, onSaved }: Tas
                   />
                   <span className="min-w-0 flex-1 text-left">
                     <span className="block text-[13.5px] font-semibold text-ink">{set.name}</span>
-                    <span className="block text-[11.5px] text-ink-faint">{set.description}</span>
                   </span>
                   {progress && (
                     <span className="chip chip-outline shrink-0 !min-h-[24px] !px-2 !text-[11px]">
@@ -279,7 +277,7 @@ export function TaskFormModal({ open, onClose, task, defaultDate, onSaved }: Tas
             })}
           </div>
           <p className="field-hint">
-            日常任务完成时会从绑定套装里随机抽取一枚（可能抽到重复的）；想要必定拿到未拥有的，请把它放进长期项目的奖励里。
+            日常任务完成时会从绑定套装里随机抽取一枚（可能抽到重复的）；想要必定拿到定向未拥有的，请把它放进长期项目的奖励里
           </p>
         </div>
 

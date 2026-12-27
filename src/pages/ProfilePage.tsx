@@ -261,9 +261,7 @@ export function ProfilePage() {
                         移除头像
                       </button>
                     )}
-                    <p className="mt-2 text-[11.5px] text-ink-faint">
-                      头像支持 JPG / PNG / WebP，不超过 10MB，上传后会自动转为 WebP 压缩保存在本地。
-                    </p>
+                    <p className="mt-2 text-[11.5px] text-ink-faint">JPG / PNG / WebP 都行，10MB 以内就好～</p>
                   </div>
                 </section>
 
@@ -294,7 +292,7 @@ export function ProfilePage() {
                         maxLength={200}
                         rows={2}
                         onChange={(event) => setBio(event.target.value)}
-                        placeholder="想对自己说的话，或者最近的生活状态"
+                        placeholder="想对自己说的话，或者最近的心情～"
                       />
                     </div>
                     <div>
@@ -434,7 +432,7 @@ export function ProfilePage() {
                               ))}
                             </div>
                           ) : (
-                            <span className="text-ink-faint">这一年还没有带标签的瞬间</span>
+                            <span className="text-ink-faint">这一年还没有带上标签的瞬间哦～</span>
                           )}
                         </div>
                         <div className="min-w-0 flex-1 rounded-2xl bg-paper/70 px-3 py-2">
@@ -451,7 +449,7 @@ export function ProfilePage() {
                               ))}
                             </div>
                           ) : (
-                            <span className="text-ink-faint">这一年还没有记录心情</span>
+                            <span className="text-ink-faint">这一年还没有记下心情呢～</span>
                           )}
                         </div>
                       </div>
@@ -471,7 +469,7 @@ export function ProfilePage() {
                     </Link>
                   </div>
                   {projects.length === 0 ? (
-                    <p className="mt-2 text-[13px] text-ink-soft">还没有长期项目，可以在项目页创建第一张地图。</p>
+                    <p className="mt-2 text-[13px] text-ink-soft">还没有长期项目，去画第一张地图吧～</p>
                   ) : (
                     <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                       {projects.slice(0, 6).map((project) => (
@@ -511,7 +509,7 @@ export function ProfilePage() {
                   </div>
                   {momentsLoading && <LoadingState label="翻看最近记录…" />}
                   {!momentsLoading && recentMoments.length === 0 && (
-                    <div className="card card-pad text-[13px] text-ink-soft">还没有生活瞬间，去「瞬间」记录真实发生的一刻吧。</div>
+                    <div className="card card-pad text-[13px] text-ink-soft">还没有生活瞬间，去记下此刻吧～</div>
                   )}
                   {!momentsLoading && recentMoments.length > 0 && (
                     <div className="flex flex-col gap-2.5">

@@ -31,13 +31,13 @@ export function PhotoWallOverlay({ open, onClose }: { open: boolean; onClose: ()
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="照片墙" subtitle="生活里的瞬间，一张一张挂上来" size="xl">
+    <Modal open={open} onClose={onClose} title="照片墙" size="xl">
       {!loaded && <p className="py-10 text-center text-[13px] text-ink-soft">正在冲洗照片…</p>}
       {loaded && withPhotos.length === 0 && (
         <EmptyState
           icon={<Camera size={22} />}
           title="照片墙还空着"
-          description="去记录一个瞬间，照片就会自己挂上墙。"
+          description="去记录一个瞬间吧，就算你忘记了我也会永远保存着你"
           action={
             <Button
               variant="primary"

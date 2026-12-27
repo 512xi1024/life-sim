@@ -122,7 +122,7 @@ export function ImageUploader({
         aria-label="选择图片文件"
       />
       <p className="field-hint">
-        支持 JPG / PNG / WebP，单张不超过 10MB，上传后统一转为 WebP 保存，最多 {max} 张（当前 {value.length}/{max}）
+        支持 JPG / PNG / WebP，单张不超过 10MB，最多 {max} 张（当前 {value.length}/{max}）
       </p>
       <ImageViewer fileIds={value} index={viewerIndex} onClose={() => setViewerIndex(null)} onIndexChange={setViewerIndex} />
     </div>

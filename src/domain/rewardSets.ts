@@ -9,7 +9,6 @@ export const REWARD_SETS: RewardSet[] = [
   {
     id: "set_birds",
     name: "林间羽伴",
-    description: "收集屋檐与树梢的访客：每一次专注，都会换来一声鸟鸣。",
     templateIds: ["c_bird_sparrow", "c_bird_swallow", "c_bird_owl", "c_bird_robin"],
     accent: "#5B7BA6",
     iconAssetKey: "icon.birds",
@@ -17,7 +16,6 @@ export const REWARD_SETS: RewardSet[] = [
   {
     id: "set_flowers",
     name: "四季花房",
-    description: "把认真生活的日子，一朵一朵开成花房。",
     templateIds: ["c_flower_tulip", "c_flower_sunflower", "c_flower_sakura", "c_flower_lavender"],
     accent: "#D98E8E",
     iconAssetKey: "icon.flowers",
@@ -25,7 +23,6 @@ export const REWARD_SETS: RewardSet[] = [
   {
     id: "set_stars",
     name: "口袋星图",
-    description: "夜里的光会记得你：月亮、彗星、流星，和慢慢走的行星。",
     templateIds: ["c_star_moon", "c_star_comet", "c_star_meteor", "c_star_planet"],
     accent: "#8FB6C9",
     iconAssetKey: "icon.stars",
@@ -33,7 +30,6 @@ export const REWARD_SETS: RewardSet[] = [
   {
     id: "set_cards",
     name: "时光收藏卡",
-    description: "把每一段专注与坚持，做成一张想收进册子里的卡。",
     templateIds: ["c_card_focus", "c_card_diligence", "c_card_inspiration", "c_card_perseverance"],
     accent: "#C9A66B",
     iconAssetKey: "icon.cards",

@@ -274,9 +274,7 @@ export function FriendDetailPage() {
                   <div className="aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-paper-deep/40">
                     <RoomScene placed={placed} mode="friend" />
                   </div>
-                  <p className="px-1.5 pb-1 pt-2 text-[12px] leading-relaxed text-ink-soft">
-                    好友的收藏品陈列只供参观，不能调整位置。回到自己的房间，就可以摆放你收到的友谊纪念品。
-                  </p>
+                  <p className="px-1.5 pb-1 pt-2 text-[12px] leading-relaxed text-ink-soft">只读参观哦～回自己的小屋就能摆放收到的纪念品啦！</p>
                 </section>
 
                 {friend.challenge && (
@@ -303,9 +301,7 @@ export function FriendDetailPage() {
                         transition={{ type: "spring", stiffness: 160, damping: 24 }}
                       />
                     </div>
-                    <p className="mt-2 text-[11.5px] text-ink-faint">
-                      这是演示用的好友挑战进度，不参与计分，也不会有惩罚。
-                    </p>
+                    <p className="mt-2 text-[11.5px] text-ink-faint">演示用的进度哦，不计分也不会有惩罚～</p>
                   </section>
                 )}
               </div>
@@ -327,7 +323,7 @@ export function FriendDetailPage() {
                       compact
                       icon={<MessageCircle size={22} aria-hidden />}
                       title="还没有留言"
-                      description="写下第一句问候，或者从下面送出一件友谊纪念品。"
+                      description="写句问候，或者送一件友谊纪念品吧～"
                     />
                   )}
 
@@ -455,9 +451,7 @@ export function FriendDetailPage() {
                     <Gift size={16} className="text-terracotta-deep" aria-hidden />
                     送一件友谊纪念品
                   </h3>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
-                    这是模拟互赠：送出后留言会出现在上方，同时这件纪念品也会进入你的收藏。每件只需拥有一次。
-                  </p>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">挑一件送给 TA 吧，你也会一起收进图鉴哦～</p>
                   <ul className="mt-2.5 flex flex-col gap-1.5">
                     {giftTemplates.map((template) => {
                       const has = ownedTemplateIds.has(template.id);
@@ -492,7 +486,7 @@ export function FriendDetailPage() {
                       );
                     })}
                     {giftTemplates.length === 0 && (
-                      <li className="text-[12.5px] text-ink-faint">没有可赠送的友谊类纪念品。</li>
+                      <li className="text-[12.5px] text-ink-faint">还没有可以送出的友谊纪念品哦～</li>
                     )}
                   </ul>
                 </section>

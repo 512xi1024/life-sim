@@ -196,7 +196,7 @@ export function MomentsPage() {
     const title = entry.moment.title || "这条生活瞬间";
     const ok = await confirmAction({
       title: "删除这条生活瞬间？",
-      message: `「${title}」将被永久删除，不再被引用的图片也会一并清理。\n已经获得的收藏品会保留在图鉴中，不受影响。`,
+      message: `「${title}」会被永久删除哦，没再被用到的图片也会一起收走。\n已经拿到的收藏品会好好留在图鉴里～`,
       confirmLabel: "删除",
       danger: true,
     });
@@ -400,7 +400,7 @@ export function MomentsPage() {
               {loaded && filteredByPhotos.length === 0 && (
                 <div className="mo-board">
                   <div className="mo-empty">
-                    <div>{hasActiveFilter ? "没有符合条件的瞬间" : tab === "photos" ? "还没有带照片的瞬间" : "还没有生活瞬间"}</div>
+                    <div>{hasActiveFilter ? "没有找到符合条件的瞬间哦" : tab === "photos" ? "还没有带照片的瞬间呢" : "还没有生活瞬间呀"}</div>
                     <button type="button" className="qp-btn yellow" onClick={openCreate}>
                       <Plus size={16} aria-hidden /> 记录第一条
                     </button>
@@ -451,7 +451,7 @@ export function MomentsPage() {
                         </div>
                         <div className="mo-journal-date">{todayJournal.label}</div>
                         <p className="mo-journal-excerpt">{journalExcerpt}</p>
-                        <span className="mo-journal-link">阅读完整日志 ›</span>
+                        <span className="mo-journal-link">翻开完整日志 ›</span>
                       </article>
                     )}
                   </div>

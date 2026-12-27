@@ -244,7 +244,7 @@ export function DailyPage() {
       title: "删除这个任务？",
       message: repeating
         ? `「${task.title}」是重复任务的一次实例。\n删除只会移除这一天的实例，重复模板和其他日期不受影响；这一天的完成记录也会一并清除，且之后不会自动重新生成。`
-        : `「${task.title}」及其完成历史将被永久删除，此操作无法撤销。`,
+        : `「${task.title}」及其完成历史将被永久删除哦`,
       confirmLabel: "删除",
       danger: true,
     });
@@ -259,7 +259,7 @@ export function DailyPage() {
 
   const handleDeleteTemplate = async (template: TaskTemplate) => {
     const ok = await confirmAction({
-      title: "删除这个重复任务？",
+      title: "删除这个重复任务吗？",
       message: `模板「${template.title}」将被删除，未来尚未完成的实例会一并移除；\n已经完成的实例会作为历史任务保留下来。`,
       confirmLabel: "删除模板",
       danger: true,
@@ -292,7 +292,7 @@ export function DailyPage() {
         tone="#c6e5d8"
         icon="/ui/home/daily.webp"
         title="日常任务"
-        subtitle={`${dayLabel(date)} · 今日已完成 ${completedCount}/${totalDay}`}
+        subtitle={`${dayLabel(date)} · 今天已经完成 ${completedCount}/${totalDay} 项啦`}
         actions={
           <>
             <button
@@ -411,8 +411,8 @@ export function DailyPage() {
                   <div className="qp-empty" style={{ minHeight: 220 }}>
                     <div>
                       {totalDay === 0 && undatedTasks.length === 0
-                        ? `${formatDateLabel(date)}还没有任务`
-                        : "这个筛选下暂时没有任务"}
+                        ? "还没有任务耶，快来种下第一颗小种子吧 🌱"
+                        : "这个筛选下暂时没有找到小任务哦～"}
                     </div>
                     <button type="button" className="qp-btn yellow" onClick={openCreate}>
                       <Plus size={16} aria-hidden /> 安排一件小事
@@ -442,7 +442,7 @@ export function DailyPage() {
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {templates.length === 0 && (
                       <div className="dl-footer">
-                        还没有重复任务。新建任务时打开「设置为重复任务」，就能按每周几天、每 N 天等规则自动生成每天的任务实例。
+                        还没有重复任务哦，新建时勾上「重复任务」就能自动生成啦～
                       </div>
                     )}
                     {templates.map((template) => (
@@ -481,11 +481,7 @@ export function DailyPage() {
               </div>
             )}
 
-            <p className="dl-footer">
-              勾选即可结算奖励，另有 35% 几率掉落换装部件或收藏卡。
-              <br />
-              随时任务不限日期，长期任务可在「长期项目」中添加。
-            </p>
+            <p className="dl-footer">慢慢来，勾选一下就会有好东西掉出来哦～</p>
           </section>
 
           <aside className="dl-right" aria-label="打卡与奖励">
@@ -500,10 +496,10 @@ export function DailyPage() {
               </div>
               <div className="dl-garden-copy">
                 {totalDay === 0
-                  ? "今天还没有委托，安排一件小事吧！"
+                  ? "今天还没有委托哦，安排一件小事吧～"
                   : completedCount >= totalDay
                     ? "今日印章已经点亮，辛苦啦！"
-                    : `再完成 ${totalDay - completedCount} 项，点亮今日印章！`}
+                    : `再完成 ${totalDay - completedCount} 项，就能点亮今日印章啦～`}
               </div>
               <div className="dl-garden-stamps" aria-label={`已完成 ${completedCount} / ${totalDay}`}>
                 {Array.from({ length: 5 }).map((_, i) => (

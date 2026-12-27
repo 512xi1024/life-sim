@@ -940,7 +940,7 @@ export function StudyRoomPage() {
         tone="#c9deee"
         icon="/ui/home/collection.webp"
         title="一起自习"
-        subtitle="选好目标和时长，再走进一间自习室"
+        subtitle="选好目标，挑一间喜欢的小屋坐下吧～"
         actions={
           <>
             <div className="st-room-code">
@@ -1015,7 +1015,7 @@ export function StudyRoomPage() {
                   </div>
                 </div>
                 <p className="st-config-note">
-                  时长可自由调节（1–180 分钟）；进入房间后暂停时也能改。
+                  时长随心调（1–180 分钟），进房间后暂停时也能改哦～
                 </p>
               </div>
 
@@ -1029,7 +1029,7 @@ export function StudyRoomPage() {
                 <SceneChips value={ambientScene} onChange={handleSceneChange} />
                 <VolumeRow value={volume} onChange={handleVolumeChange} />
                 <div className="st-config-note-row">
-                  <p className="st-config-note">进入自习室后会真的播放，也可以先试听。</p>
+                  <p className="st-config-note">进了自习室就会播起来，也可以先试听～</p>
                   <button
                     type="button"
                     className={cx("qp-btn ghost st-preview-btn", previewOn && "is-on")}
@@ -1078,7 +1078,7 @@ export function StudyRoomPage() {
                   >
                     <img src="/ui/study-friends.webp" alt="" draggable={false} />
                     <strong>真人朋友</strong>
-                    <span>相约同一间自习室，互相应援</span>
+                    <span>拉上伙伴，在同一间教室互相打气</span>
                     {companion === "friends" && (
                       <span className="st-companion-check" aria-hidden>
                         ✓
@@ -1296,7 +1296,7 @@ export function StudyRoomPage() {
           </p>
           <p className="st-timer-drop-hint">
             <Sparkles size={13} aria-hidden />
-            <span>单次专注越久，越容易掉落未拥有的或更高品级的物品</span>
+            <span>学得越久，越容易掉出没拥有的好东西哦～</span>
           </p>
         </section>
 
@@ -1329,11 +1329,11 @@ export function StudyRoomPage() {
           <div className="st-cheer-wall">
             <div className="st-cheer-wall-head">
               <strong>加油墙</strong>
-              <span>大家的鼓励会留在这里</span>
+              <span>鼓励会偷偷留在这里哦</span>
             </div>
             <div className="st-cheer-feed" aria-live="polite">
               {cheerFeed.length === 0 ? (
-                <p className="st-cheer-feed-empty">还没有人说话，点下面的表情给大家加加油吧。</p>
+                <p className="st-cheer-feed-empty">还没人说话呢，点个表情给大家打打气吧～</p>
               ) : (
                 cheerFeed.map((c) => (
                   <div

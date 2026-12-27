@@ -204,7 +204,6 @@ export function ProjectsPage() {
       tone="#f9d9aa"
       icon="/ui/home/projects.webp"
       title="长期项目"
-      subtitle={`把想长期做的事铺成一张地图 · ${projects.length} 个项目`}
       actions={
         <button
           type="button"
@@ -238,9 +237,7 @@ export function ProjectsPage() {
             </div>
           )}
           {!loading && !error && sorted.length === 0 && (
-            <div className="pj-map-empty">
-              地图还是空的，点右上角「＋ 新建项目」创建第一个长期项目吧。
-            </div>
+            <div className="pj-map-empty">地图还空着呢，等你来画下第一笔～</div>
           )}
           {sorted.map((project, index) => (
             <ProjectMapCard
@@ -344,10 +341,6 @@ export function ProjectsPage() {
               </button>
             </div>
           </div>
-          <p className="pj-form-note">
-            套装决定收藏模板和掉落池。长期项目每点亮一个里程碑节点，
-            必定获得套装内下一件尚未拥有的收藏品。
-          </p>
           <button type="submit" className="pj-form-submit" disabled={saving}>
             {saving ? "正在建造中…" : "＋ 创建项目"}
           </button>

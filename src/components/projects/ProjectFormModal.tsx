@@ -99,11 +99,6 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: ProjectFor
       open={open}
       onClose={onClose}
       title={project ? "编辑长期项目" : "创建长期项目"}
-      subtitle={
-        project
-          ? "修改名称、描述、封面或主题色不会影响地图上的节点与关联记录。"
-          : "长期项目不是待办清单，而是一张可以慢慢展开的地图：记录起点、探索、体验、实践与反思。"
-      }
       size="md"
       footer={
         <>
@@ -143,7 +138,7 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: ProjectFor
             maxLength={1000}
             rows={3}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="写给未来的自己：为什么开始？期待怎样的体验？"
+            placeholder="写给未来的自己～"
           />
         </div>
 
@@ -159,7 +154,7 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: ProjectFor
               <Gift size={17} className="shrink-0 text-ink-soft" aria-hidden />
               <span className="min-w-0 flex-1 text-left">
                 <span className="block text-[13.5px] font-semibold text-ink">不设置奖励</span>
-                <span className="block text-[11.5px] text-ink-faint">点亮节点只记录进度，不发放收藏品</span>
+                <span className="block text-[11.5px] text-ink-faint">只记录进度哦</span>
               </span>
               {rewardSetId === "" && <Check size={16} className="shrink-0 text-forest" aria-hidden />}
             </button>
@@ -177,7 +172,6 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: ProjectFor
                   <img src={getArtwork(set.iconAssetKey)} alt="" className="h-9 w-9 shrink-0" draggable={false} />
                   <span className="min-w-0 flex-1 text-left">
                     <span className="block text-[13.5px] font-semibold text-ink">{set.name}</span>
-                    <span className="block text-[11.5px] text-ink-faint">{set.description}</span>
                   </span>
                   {progress && (
                     <span className="chip chip-outline shrink-0 !min-h-[24px] !px-2 !text-[11px]">
@@ -189,9 +183,7 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: ProjectFor
               );
             })}
           </div>
-          <p className="field-hint">
-            长期项目的奖励绝不会重复：每点亮一个探索节点，必定发放套装里下一件尚未拥有的收藏品，集齐后不再掉落。
-          </p>
+          <p className="field-hint">每点亮一个节点，就会拿到套装里下一件还没拥有的收藏品哦～</p>
         </div>
 
         <div>

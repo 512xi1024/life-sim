@@ -44,7 +44,6 @@ export type HomeInteractionId = "notebook" | "photoWall" | "journal";
 export interface HomeInteractionSpot {
   id: HomeInteractionId;
   label: string;
-  hint: string;
   x: number;
   y: number;
   size: number;
@@ -52,7 +51,7 @@ export interface HomeInteractionSpot {
 
 /** 场景里可点击的交互物：随笔手账在桌上、照片墙在石墙、魔女日记在书堆上。 */
 export const HOME_INTERACTION_SPOTS: HomeInteractionSpot[] = [
-  { id: "notebook", label: "随笔手账", hint: "写下一页心事", x: 26, y: 64, size: 5.5 },
-  { id: "photoWall", label: "照片墙", hint: "看看挂起来的瞬间", x: 73, y: 26, size: 5.5 },
-  { id: "journal", label: "魔女日记", hint: "小家伙的日记本", x: 12, y: 67, size: 5.5 },
+  { id: "notebook", label: "随笔手账", x: 26, y: 64, size: 5.5 },
+  { id: "photoWall", label: "照片墙", x: 73, y: 26, size: 5.5 },
+  { id: "journal", label: "魔女日记", x: 12, y: 67, size: 5.5 },
 ];

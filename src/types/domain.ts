@@ -293,7 +293,6 @@ export interface Note {
 export interface RewardSet {
   id: string;
   name: string;
-  description: string;
   /** 套装内收藏品模板 id，按发放顺序排列 */
   templateIds: string[];
   /** 套装主色（视觉用） */

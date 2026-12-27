@@ -27,7 +27,6 @@ export function PetSettingsPopup({ onClose }: PetSettingsPopupProps) {
       <div className="petpop-row">
         <div className="petpop-copy">
           <p className="petpop-name">开启桌面宠物</p>
-          <p className="petpop-desc">开启后，小女巫会浮在左下角陪着你，换页面也在。</p>
         </div>
         <button
           type="button"
@@ -44,7 +43,7 @@ export function PetSettingsPopup({ onClose }: PetSettingsPopupProps) {
       <div className="petpop-row">
         <div className="petpop-copy">
           <p className="petpop-name">安静陪伴 · 自检</p>
-          <p className="petpop-desc">刷课、跑代码、看视频时，小女巫会安静等待，不提醒。</p>
+          <p className="petpop-desc">刷课、跑代码、看视频时，小女巫会安静等待</p>
         </div>
         <button
           type="button"
@@ -61,7 +60,6 @@ export function PetSettingsPopup({ onClose }: PetSettingsPopupProps) {
       <div className="petpop-block">
         <div className="petpop-copy">
           <p className="petpop-name">闲置提醒阈值</p>
-          <p className="petpop-desc">这么久没互动，小女巫会轻轻提醒你。</p>
         </div>
         <div className="pet-panel-opts" role="group" aria-label="闲置提醒阈值">
           {IDLE_OPTIONS.map((minutes) => (
@@ -80,10 +78,6 @@ export function PetSettingsPopup({ onClose }: PetSettingsPopupProps) {
           ))}
         </div>
       </div>
-
-      <p className="petpop-info">
-        小女巫在所有页面都会陪着你。页面隐藏或专注时她会安静等待；点提醒气泡即可关闭。
-      </p>
     </>
   );
 }

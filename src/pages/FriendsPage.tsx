@@ -31,7 +31,7 @@ export function FriendsPage() {
       tone="#f3d5e6"
       icon="/ui/home/friends.webp"
       title="好友与拜访"
-      subtitle="输入好友码或从推荐里添加联机好友，一起互赠纪念品、参观房间吧"
+      subtitle="去串串门，让小屋热闹一点吧～"
       actions={
         <button type="button" className="qp-btn yellow" onClick={() => setAddOpen(true)}>
           <UserPlus size={17} aria-hidden />
@@ -41,17 +41,6 @@ export function FriendsPage() {
     >
       <div className="qp-scroll gp-scroll">
         <div className="gp-inner">
-          <div className="card card-pad mb-3 flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sage-soft text-forest-deep">
-              <Users size={22} aria-hidden />
-            </div>
-            <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-ink-soft">
-              点击右上角「添加好友」，输入好友码或从推荐旅人里挑一位，对方通过后就会出现在好友列表里。
-              这是演示版：好友码、在线状态和「对方通过」都在本机模拟，不需要联网或注册账号。
-              好友也能随时编辑或删除；去好友家串门可以看到对方房间的布置，收下或送出友谊类纪念品都会存进你的收藏图鉴。
-            </p>
-          </div>
-
           {loading && friends.length === 0 && <LoadingState label="看看谁在家…" />}
           {!loading && error && friends.length === 0 && (
             <ErrorState message={error} onRetry={() => void useFriendStore.getState().loadFriends()} />
@@ -60,8 +49,8 @@ export function FriendsPage() {
             <div className="card">
               <EmptyState
                 icon={<Users size={24} aria-hidden />}
-                title="还没有好友"
-                description="点击右上角「添加好友」，输入好友码或从推荐里挑一位旅人吧。"
+                title="家里还安静得很呐"
+                description="点右上角加个旅人，一起串门、互赠小礼物吧～"
               />
             </div>
           )}

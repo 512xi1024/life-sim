@@ -93,7 +93,7 @@ export function PetWidget() {
       (phase === "nagging" && nagMessage
         ? nagMessage
         : phase === "waiting"
-          ? "等结果模式：我安静陪着，不打扰你 ✨"
+          ? "等结果模式：我我会乖乖的......不会打扰你的啦！ ✨"
           : null));
 
   return (
